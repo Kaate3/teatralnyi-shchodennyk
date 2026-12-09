@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="v" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#8a1a31"/><stop offset="1" stop-color="#3d0814"/></radialGradient>
+    <linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f3d27a"/><stop offset="1" stop-color="#b8861c"/></linearGradient>
+    <linearGradient id="c" x1="0" x2="1"><stop offset="0" stop-color="#6e1226"/><stop offset=".5" stop-color="#a0213c"/><stop offset="1" stop-color="#6e1226"/></linearGradient>
+    <radialGradient id="r" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#ff7aa0"/><stop offset="1" stop-color="#c2224d"/></radialGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="url(#v)"/>
+  <!-- proscenium arch -->
+  <path d="M22 100 V46 Q22 20 60 20 Q98 20 98 46 V100" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round"/>
+  <!-- curtains -->
+  <path d="M26 44 Q26 25 60 24 Q40 30 38 52 Q36 72 46 98 H26 Z" fill="url(#c)"/>
+  <path d="M94 44 Q94 25 60 24 Q80 30 82 52 Q84 72 74 98 H94 Z" fill="url(#c)"/>
+  <path d="M31 40 Q33 70 36 98 M88 40 Q86 70 84 98" stroke="#4a0a18" stroke-width="1.5" fill="none" opacity=".6"/>
+  <!-- rose -->
+  <path d="M60 92 V70" stroke="#3f7a3a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M60 82 Q50 76 47 81 Q53 87 60 84 Z" fill="#4f9147"/>
+  <path d="M60 78 Q70 72 73 77 Q67 83 60 80 Z" fill="#4f9147"/>
+  <circle cx="60" cy="60" r="13" fill="url(#r)"/>
+  <path d="M60 50 Q69 52 69 60 Q69 68 60 70 Q51 68 51 60 Q51 53 60 50" fill="none" stroke="#8f1235" stroke-width="1.6"/>
+  <path d="M60 55 Q65 56 65 60 Q65 65 60 65 Q55 64 55 60 Q56 56 60 55" fill="none" stroke="#8f1235" stroke-width="1.4"/>
+  <path d="M60 58 Q62 59 61 61 Q59 62 58.5 60" fill="none" stroke="#8f1235" stroke-width="1.2"/>
+  <!-- stage floor -->
+  <rect x="18" y="98" width="84" height="5" rx="2.5" fill="url(#g)"/>
+</svg>
