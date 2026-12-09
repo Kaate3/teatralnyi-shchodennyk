@@ -24,11 +24,12 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      # Якщо секрети не задані, збереться демоверсія (дані в браузері)
+      # Адреса проєкту й publishable key Supabase. Вони публічні за задумом (однаково потрапляють у код сайту),
+      # дані захищають правила RLS. Секрети з такими самими іменами, якщо задані, мають перевагу.
       - run: npm run build
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://xjoiyoujmvzolmfkrshm.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'sb_publishable_H7h38NfkhQm8PphK1PDtUA_UCuN6F7_' }}
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
