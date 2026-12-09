@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react'
 import { useData } from '../App.jsx'
-import { api } from '../lib/store.js'
+import { api, canUninvite } from '../lib/store.js'
 import { STATUSES, GENRES, PHOTO_KINDS } from '../lib/constants.js'
 import { Heading, Frame, Poster, RoseInput } from '../components/Ornaments.jsx'
 import { Avatar, nameOf } from '../components/ShowBits.jsx'
@@ -55,6 +55,7 @@ export default function ShowForm({ id }) {
 
   const photos = (existing?.photos || []).filter((p) => p.user_id === me.id && !removed.includes(p.id))
   const people = (existing?.people || []).filter((p) => !uninvite.includes(p.profile?.id))
+  const isPast = s.status === 'seen' || (!!s.starts_at && new Date(s.starts_at) < new Date())
 
   return (
     <form onSubmit={save} className="max-w-3xl mx-auto px-4 pt-8">
@@ -114,19 +115,19 @@ export default function ShowForm({ id }) {
         <Field label="Цитата вечора"><textarea className="field min-h-[70px] italic" value={s.quote || ''} onChange={set('quote')} placeholder="Репліка, яку хочеться запамʼятати" /></Field>
       </Block>
 
-      <Block title="Компаньйони" hint="Знайдіть людину за ніком — їй прийде запрошення, і після підтвердження вистава зʼявиться в її щоденнику.">
+      <Block title="Компаньйони" hint="Знайдіть людину за ніком. Якщо вистава вже була, вона одразу зʼявиться в щоденнику компаньйона. Якщо попереду — йому прийде запрошення.">
         {people.length > 0 && (
           <ul className="space-y-2">
             {people.map(({ profile, entry }) => (
               <li key={profile.id} className="flex items-center gap-2">
                 <Avatar p={profile} size={32} /><span>{nameOf(profile)}</span><span className="text-ink/50 text-[15px]">@{profile.username}</span>
                 <span className="ml-auto italic text-[14px] text-ink/60">{entry.invite_state === 'pending' ? 'чекає підтвердження' : 'у щоденнику'}</span>
-                {entry.invite_state === 'pending' && entry.invited_by === me.id && <button type="button" className="text-terra text-lg px-2" aria-label="Скасувати запрошення" onClick={() => setUninvite((u) => [...u, profile.id])}>×</button>}
+                {entry.invited_by === me.id && canUninvite(entry) && <button type="button" className="text-terra text-lg px-2" aria-label={entry.invite_state === 'pending' ? 'Скасувати запрошення' : 'Прибрати компаньйона'} onClick={() => setUninvite((u) => [...u, profile.id])}>×</button>}
               </li>
             ))}
           </ul>
         )}
-        {invites.length > 0 && <ul className="space-y-2">{invites.map((p) => <li key={p.id} className="flex items-center gap-2"><Avatar p={p} size={32} /><span>{nameOf(p)}</span><span className="text-ink/50 text-[15px]">@{p.username}</span><span className="ml-auto italic text-[14px] text-sage-deep">запросимо</span><button type="button" className="text-terra text-lg px-2" aria-label="Прибрати" onClick={() => setInvites((a) => a.filter((x) => x.id !== p.id))}>×</button></li>)}</ul>}
+        {invites.length > 0 && <ul className="space-y-2">{invites.map((p) => <li key={p.id} className="flex items-center gap-2"><Avatar p={p} size={32} /><span>{nameOf(p)}</span><span className="text-ink/50 text-[15px]">@{p.username}</span><span className="ml-auto italic text-[14px] text-sage-deep">{isPast ? 'додамо в щоденник' : 'надішлемо запрошення'}</span><button type="button" className="text-terra text-lg px-2" aria-label="Прибрати" onClick={() => setInvites((a) => a.filter((x) => x.id !== p.id))}>×</button></li>)}</ul>}
         <PeoplePicker exclude={[me.id, ...people.map((p) => p.profile?.id), ...invites.map((p) => p.id)]} onPick={(p) => setInvites((a) => [...a, p])} />
         <Field label="Хто ще був (без акаунта)"><input className="field" value={s.companions_text || ''} onChange={set('companions_text')} placeholder="мама, Оля з роботи…" /></Field>
       </Block>

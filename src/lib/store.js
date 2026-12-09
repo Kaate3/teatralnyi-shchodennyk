@@ -76,6 +76,8 @@ let db = load()
 const persist = () => { try { localStorage.setItem(LS, JSON.stringify(db)) } catch (e) { console.warn('localStorage недоступний', e) } }
 const authCbs = new Set()
 const P = (id) => db.profiles.find((p) => p.id === id)
+// компаньйона, якого ви додали, можна прибрати, поки він нічого не написав (так само перевіряє база)
+export const canUninvite = (e) => e.invite_state === 'pending' || (e.invite_state === 'accepted' && !e.rating && !e.review && !e.quote)
 const areFriends = (a, b) => db.friendships.some((f) => f.accepted && ((f.requester === a && f.addressee === b) || (f.requester === b && f.addressee === a)))
 const canView = (owner) => { const p = P(owner); return owner === db.me || p?.privacy === 'public' || (p?.privacy === 'friends' && areFriends(owner, db.me)) }
 const isPart = (showId, u = db.me) => db.entries.some((e) => e.show_id === showId && e.user_id === u && e.invite_state !== 'declined')
@@ -127,8 +129,10 @@ const demo = {
     const data = { ...pick(entry, ENTRY_FIELDS), status: entry.status || 'planned' }
     if (mine) db.entries = db.entries.map((e) => e === mine ? { ...e, ...data } : e)
     else db.entries.push({ id: uid(), show_id: id, user_id: db.me, invite_state: 'owner', invited_by: null, ...data })
-    for (const u of inviteIds) if (!db.entries.some((e) => e.show_id === id && e.user_id === u)) db.entries.push({ id: uid(), show_id: id, user_id: u, status: data.status === 'wish' ? 'wish' : data.status, invite_state: 'pending', invited_by: db.me })
-    db.entries = db.entries.filter((e) => !(e.show_id === id && uninviteIds.includes(e.user_id) && e.invite_state === 'pending' && e.invited_by === db.me))
+    // вистава вже була — компаньйон додається одразу; попереду — запрошення (так само робить база, 0003_companions_auto.sql)
+    const past = data.status === 'seen' || (show.starts_at && new Date(show.starts_at) < new Date())
+    for (const u of inviteIds) if (!db.entries.some((e) => e.show_id === id && e.user_id === u)) db.entries.push({ id: uid(), show_id: id, user_id: u, status: past ? 'seen' : data.status, invite_state: past ? 'accepted' : 'pending', invited_by: db.me })
+    db.entries = db.entries.filter((e) => !(e.show_id === id && uninviteIds.includes(e.user_id) && e.invited_by === db.me && canUninvite(e)))
     db.photos = db.photos.filter((p) => !(removedPhotoIds.includes(p.id) && p.user_id === db.me))
     for (const p of newPhotos) db.photos.push({ id: uid(), show_id: id, user_id: db.me, kind: p.kind, url: (await compressImage(p.file, 900, .78)).dataUrl })
     persist(); return id
@@ -270,7 +274,8 @@ const remote = {
       const rows = inviteIds.map((u) => ({ show_id: id, user_id: u, status: e.status, invite_state: 'pending', invited_by: me }))
       must(await sb.from('entries').upsert(rows, { onConflict: 'show_id,user_id', ignoreDuplicates: true }))
     }
-    if (uninviteIds.length) must(await sb.from('entries').delete().eq('show_id', id).in('user_id', uninviteIds).eq('invite_state', 'pending'))
+    // на виставу, що вже була, база одразу ставить «accepted» (0003_companions_auto.sql), на майбутню — запрошення
+    if (uninviteIds.length) must(await sb.from('entries').delete().eq('show_id', id).in('user_id', uninviteIds).eq('invited_by', me).in('invite_state', ['pending', 'accepted']))
     if (removedPhotoIds.length) must(await sb.from('photos').delete().in('id', removedPhotoIds))
     for (const p of newPhotos) {
       const path = await upload((await compressImage(p.file, 1200)).blob, `shows/${id}`)
