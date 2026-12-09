@@ -1,7 +1,8 @@
 // Supabase Edge Function: parse-poster
 // Завантажує сторінку вистави з сайту театру і витягує og:title, og:image,
 // og:description, а також (якщо знайде) тривалість, режисера, автора й акторів.
-// Розгортання:  supabase functions deploy parse-poster
+// Розгортання:  supabase functions deploy parse-poster --no-verify-jwt
+// (або в панелі Supabase: Edge Functions → Deploy a new function → Via Editor; вхід перевіряє сама функція)
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 
 const CORS = {
@@ -72,7 +73,9 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
   try {
     // лише користувачі, які увійшли
-    const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+    // ключ: legacy anon зі змінних середовища або publishable key, який надсилає сам застосунок
+    const key = Deno.env.get('SUPABASE_ANON_KEY') || req.headers.get('apikey') || ''
+    const sb = createClient(Deno.env.get('SUPABASE_URL')!, key, {
       global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
     })
     const { data: { user } } = await sb.auth.getUser()

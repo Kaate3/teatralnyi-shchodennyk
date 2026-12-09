@@ -76,8 +76,10 @@ npm run dev
 npm i -g supabase
 supabase login
 supabase link --project-ref <ref>
-supabase functions deploy parse-poster
+supabase functions deploy parse-poster --no-verify-jwt
 ```
+
+Без терміналу: панель Supabase → **Edge Functions → Deploy a new function → Via Editor**, назва `parse-poster`, вставте вміст `supabase/functions/parse-poster/index.ts`, **Deploy**. Потім у налаштуваннях функції вимкніть **Verify JWT with legacy secret**: вхід користувача функція перевіряє сама.
 
 ## Як працює доступ
 
