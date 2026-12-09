@@ -42,6 +42,7 @@ npm run dev
 
 1. Створіть проєкт на supabase.com (план Free).
 2. **SQL Editor → New query**: вставте весь вміст `supabase/migrations/0001_init.sql` і натисніть **Run**.
+   Потім так само запустіть `supabase/migrations/0002_grants.sql`: він дає користувачам доступ до таблиць (без нього буде «permission denied»).
 3. Скопіюйте два значення:
    - `Project URL` — у **Project Settings → Data API** (або кнопка **Connect** угорі).
    - **Publishable key** (`sb_publishable_…`) — у **Project Settings → API Keys** (або Ctrl+K → `API Keys`). Якщо бачите лише вкладку **Legacy API keys**, беріть рядок `anon` / `public`.
