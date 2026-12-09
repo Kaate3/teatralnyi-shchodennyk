@@ -32,6 +32,17 @@ export function DiaryViews({ items, view, onView, onOpen, storeKey }) {
   const actors = [...new Set(items.flatMap((s) => s.actors || []))].sort((a, b) => a.localeCompare(b, 'uk'))
   const usedTh = theatres.filter((t) => items.some((s) => s.theatre_id === t.id))
   const people = {}; items.forEach((i) => (i.people || []).forEach(({ profile, entry }) => entry.invite_state !== 'pending' && profile && (people[profile.id] = profile)))
+  // Збережені фільтри можуть посилатися на театри, людей чи роки, яких у цьому щоденнику немає
+  // (наприклад, лишилися з демоверсії) — тоді «Знайдено: 0». Такі значення стираємо.
+  const stale = items.length ? {
+    theatre: f.theatre && !usedTh.some((t) => t.id === f.theatre),
+    actor: f.actor && !actors.includes(f.actor),
+    who: f.who && f.who !== 'alone' && !people[f.who],
+    year: f.year && !years.map(String).includes(f.year),
+    genre: f.genre && !GENRES.includes(f.genre),
+  } : {}
+  const staleKey = Object.keys(stale).filter((k) => stale[k]).join()
+  useEffect(() => { if (staleKey) setF((p) => ({ ...p, ...Object.fromEntries(staleKey.split(',').map((k) => [k, ''])) })) }, [staleKey])
 
   const list = useMemo(() => {
     const q = f.q.trim().toLowerCase()
@@ -172,7 +183,7 @@ function CalendarView({ list, onOpen }) {
 function MapView({ list }) {
   const { theatres } = useData()
   const el = useRef(null)
-  const counts = {}; list.filter((s) => s.entry.status === 'seen').forEach((s) => s.theatre_id && (counts[s.theatre_id] = (counts[s.theatre_id] || 0) + 1))
+  const counts = {}; list.forEach((s) => s.theatre_id && (counts[s.theatre_id] = (counts[s.theatre_id] || 0) + 1))
   const rows = theatres.filter((t) => counts[t.id]).map((t) => ({ ...t, n: counts[t.id] })).sort((a, b) => b.n - a.n)
   const pins = rows.filter((t) => t.lat != null && t.lng != null)
   useEffect(() => {
@@ -193,7 +204,7 @@ function MapView({ list }) {
     <div className="max-w-4xl mx-auto">
       <div className="gold-frame"><div className="inner"><div ref={el} className="h-[min(60vh,460px)] w-full" role="region" aria-label="Мапа театрів" /></div></div>
       <Rule className="my-5" />
-      {!rows.length ? <EmptyStage title="Мапа ще чиста" text="Коли з’являться переглянуті вистави, тут будуть позначені театри." /> : (
+      {!rows.length ? <EmptyStage title="Мапа ще чиста" text="Коли у списку з’являться вистави з театром, тут будуть позначені театри." /> : (
         <ul className="divide-y divide-gold/30">
           {rows.map((t) => (
             <li key={t.id} className="flex items-baseline gap-3 py-2">
