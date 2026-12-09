@@ -22,6 +22,7 @@ export default function Cabinet() {
   const [form, setForm] = useState({ display_name: me.display_name, username: me.username, city: me.city || '', bio: me.bio || '', privacy: me.privacy })
   const [msg, setMsg] = useState('')
   const [ask, setAsk] = useState(false)
+  const [del, setDel] = useState(null)
   const all = stats(items)
   const year = new Date().getFullYear()
   const st = stats(items, year)
@@ -150,6 +151,18 @@ export default function Cabinet() {
           <button className="btn btn-primary w-full" onClick={save}>{msg || 'Зберегти'}</button>
           {me.avatar_url && <button className="btn btn-ghost w-full" onClick={async () => { await api.saveProfile({}, null); await reload() }}>Повернути портрет за замовчуванням</button>}
           <button className="btn btn-ghost w-full" onClick={() => { go('home'); api.signOut() }}>Вийти</button>
+          <button className="btn btn-ghost w-full" onClick={async () => {
+            const data = await api.exportData()
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = `teatralnyi-shchodennyk-${me.username}.json`; a.click()
+          }}>Завантажити мої дані</button>
+          <a href="#privacy" className="block text-center underline text-ink/70 py-1">Як зберігаються мої дані</a>
+          {del === null ? <button className="w-full text-center text-terra underline py-2" onClick={() => setDel('')}>Видалити акаунт</button> : (
+            <div className="border border-terra/60 bg-[#f6e3da] p-4 space-y-2">
+              <p className="text-[17px]">Буде видалено профіль, усі ваші записи, оцінки, рецензії, фото й друзів. Це не можна скасувати.</p>
+              <label className="block text-[16px]">Щоб підтвердити, введіть свій нік <b>{me.username}</b>:<input className="field mt-1" value={del} onChange={(e) => setDel(e.target.value)} autoCapitalize="off" /></label>
+              <div className="flex gap-2"><button className="btn bg-terra text-paper-light flex-1" disabled={del.trim().replace(/^@/, '') !== me.username} onClick={async () => { try { await api.deleteAccount(); go('home') } catch (e) { setMsg(e.message) } }}>Видалити назавжди</button><button className="btn btn-ghost" onClick={() => setDel(null)}>Скасувати</button></div>
+            </div>
+          )}
           {MODE === 'demo' && (!ask ? <button className="w-full text-center underline text-ink/60 py-2" onClick={() => setAsk(true)}>Почати мій щоденник з чистого аркуша</button> : (
             <div className="text-center space-y-2"><p className="italic">Усі ваші демовистави зникнуть.</p><div className="flex gap-2 justify-center"><button className="btn bg-terra text-paper-light" onClick={async () => { await api.clearMine(); await reload(); go('home') }}>Так, очистити</button><button className="btn btn-ghost" onClick={() => setAsk(false)}>Ні</button></div></div>
           ))}

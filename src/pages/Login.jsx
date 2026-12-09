@@ -51,6 +51,7 @@ export default function Login() {
           </div>
         )}
 
+        <p className="mt-6 text-[15px] italic text-ink/60">Паролів немає, пошту не бачать інші користувачі. <a href="#privacy" className="underline">Як ми бережемо дані</a></p>
         {MODE === 'demo' && (
           <div className="mt-10">
             <p className="smallcaps text-[15px] text-sage-deep">демоверсія: увійти як</p>

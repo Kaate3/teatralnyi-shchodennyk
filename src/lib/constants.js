@@ -30,3 +30,6 @@ export const SEED_THEATRES = [
   { id: 'th-dykyi', name: 'Дикий театр', city: 'Київ', address: 'різні майданчики', website: '', lat: null, lng: null },
   { id: 'th-postplay', name: 'PostPlay', city: 'Київ', address: '', website: '', lat: null, lng: null },
 ]
+
+// Контакт для питань про дані (показується на сторінці конфіденційності). Вкажіть свій email.
+export const CONTACT_EMAIL = ''

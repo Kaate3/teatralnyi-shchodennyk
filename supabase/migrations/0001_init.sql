@@ -65,7 +65,7 @@ create table if not exists public.theatres (
   website    text,
   lat        double precision,
   lng        double precision,
-  created_by uuid references public.profiles(id) default auth.uid(),
+  created_by uuid references public.profiles(id) on delete set null default auth.uid(),
   created_at timestamptz not null default now()
 );
 
@@ -86,7 +86,7 @@ create table if not exists public.shows (
   genres      text[] not null default '{}',
   duration    text,
   description text,
-  created_by  uuid references public.profiles(id) default auth.uid(),
+  created_by  uuid references public.profiles(id) on delete set null default auth.uid(),
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
@@ -101,7 +101,7 @@ create table if not exists public.entries (
   user_id      uuid not null references public.profiles(id) on delete cascade,
   status       public.show_status not null default 'planned',
   invite_state public.invite_state not null default 'owner',
-  invited_by   uuid references public.profiles(id),
+  invited_by   uuid references public.profiles(id) on delete set null,
   rating       smallint check (rating between 1 and 10),
   review       text,
   quote        text,
@@ -213,6 +213,21 @@ drop policy if exists diary_write on storage.objects;
 create policy diary_write on storage.objects for insert to authenticated with check (bucket_id = 'diary' and (storage.foldername(name))[1] = auth.uid()::text);
 drop policy if exists diary_delete on storage.objects;
 create policy diary_delete on storage.objects for delete to authenticated using (bucket_id = 'diary' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- ── Видалення акаунта (GDPR) ─────────────────────────────────
+-- Видаляє користувача з auth.users; профіль, записи, фото, друзі видаляються каскадом.
+-- Вистави, де більше нікого немає, теж видаляються. Файли у сховищі застосунок прибирає перед викликом.
+create or replace function public.delete_my_account() returns void
+language plpgsql security definer set search_path = public, auth as $$
+declare me uuid := auth.uid();
+begin
+  if me is null then raise exception 'not authenticated'; end if;
+  delete from public.shows s where s.created_by = me and not exists (
+    select 1 from public.entries e where e.show_id = s.id and e.user_id <> me and e.invite_state in ('owner', 'accepted'));
+  delete from auth.users where id = me;
+end $$;
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
 
 -- ── Стартовий довідник театрів (Київ) ─────────────────────────
 insert into public.theatres (name, city, address, website, lat, lng, created_by)

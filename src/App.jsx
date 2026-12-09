@@ -12,6 +12,7 @@ import Profile from './pages/Profile.jsx'
 import Recap from './pages/Recap.jsx'
 import Login from './pages/Login.jsx'
 import Welcome from './pages/Welcome.jsx'
+import Privacy from './pages/Privacy.jsx'
 import Curtain from './components/Curtain.jsx'
 import { Avatar } from './components/ShowBits.jsx'
 
@@ -46,7 +47,7 @@ export default function App() {
   useEffect(() => { if (session) reload() }, [session, reload])
 
   if (session === undefined) return <Splash />
-  if (!session) return <Login />
+  if (!session) return hash === 'privacy' ? <Privacy back="#" /> : <Login />
   if (err) return <Splash text={`Не вдалося завантажити дані: ${err}`} />
   if (!data) return <Splash />
   if (!data.me?.username) return <Welcome me={data.me} onDone={reload} />
@@ -62,6 +63,7 @@ export default function App() {
   else if (hash === 'theatres') page = <Theatres />
   else if (hash === 'cabinet') page = <Cabinet />
   else if (hash === 'friends') page = <Friends />
+  else if (hash === 'privacy') page = <Privacy back="#cabinet" />
   else if (hash.startsWith('u-')) page = <Profile key={hash} username={hash.slice(2)} />
   else if (hash.startsWith('recap')) page = <Recap year={+hash.slice(6) || new Date().getFullYear()} />
   else page = <Home />
@@ -86,7 +88,7 @@ export default function App() {
       </header>
       {MODE === 'demo' && <DemoBar />}
       <main className="pb-6">{page}</main>
-      <footer className="text-center pb-28 md:pb-10 pt-6 text-ink/60 italic"><div className="font-script text-[32px] text-velvet not-italic">Finita la commedia</div>до наступної вистави</footer>
+      <footer className="text-center pb-28 md:pb-10 pt-6 text-ink/60 italic"><div className="font-script text-[32px] text-velvet not-italic">Finita la commedia</div>до наступної вистави<div className="not-italic mt-2"><a href="#privacy" className="underline text-[15px]">Конфіденційність</a></div></footer>
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-paper-light/95 border-t border-gold/40 grid grid-cols-5" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} aria-label="Розділи">
         {NAV.map((n) => (
           <a key={n.h} href={'#' + n.h} className={`relative flex flex-col items-center justify-center h-16 text-[12px] ${active === n.h ? 'text-velvet' : 'text-ink/60'}`}>

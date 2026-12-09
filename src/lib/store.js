@@ -156,6 +156,16 @@ const demo = {
       .sort((a, b) => new Date(b.starts_at || 0) - new Date(a.starts_at || 0)).slice(0, 12)
   },
   async parseUrl() { throw new Error('У демоверсії сайт театру недоступний: браузер не пускає запити до інших доменів. На справжньому сайті це зробить Edge Function.') },
+  async exportData() { return { profile: P(db.me), diary: await demo.diary(), friends: await demo.friends() } },
+  async deleteAccount() {
+    const me = db.me
+    db.entries = db.entries.filter((e) => e.user_id !== me)
+    db.shows = db.shows.filter((s) => db.entries.some((e) => e.show_id === s.id))
+    db.friendships = db.friendships.filter((f) => f.requester !== me && f.addressee !== me)
+    db.photos = db.photos.filter((p) => p.user_id !== me)
+    db.profiles = db.profiles.filter((p) => p.id !== me)
+    db.me = db.profiles[0]?.id; db.loggedIn = false; persist(); authCbs.forEach((f) => f(null))
+  },
   async reset() { const me = db.me; db = { ...seed(), me, loggedIn: true }; persist() },
   async clearMine() { const ids = db.entries.filter((e) => e.user_id === db.me).map((e) => e.show_id); db.entries = db.entries.filter((e) => e.user_id !== db.me); db.shows = db.shows.filter((s) => !ids.includes(s.id) || db.entries.some((e) => e.show_id === s.id)); persist() },
 }
@@ -299,6 +309,24 @@ const remote = {
     const { data, error } = await sb.functions.invoke('parse-poster', { body: { url } })
     if (error || !data || data.error) throw new Error(data?.error || 'Не вдалося прочитати сторінку театру.')
     return data
+  },
+  async exportData() {
+    const [profile, diary, friends] = await Promise.all([remote.myProfile(), remote.diary(), remote.friends()])
+    return { profile, diary, friends }
+  },
+  async deleteAccount() {
+    const me = await meId()
+    // 1) файли користувача у сховищі: {me}/avatars, {me}/posters, {me}/shows/{id}
+    const paths = []
+    const walk = async (prefix) => {
+      const { data } = await sb.storage.from(BUCKET).list(prefix, { limit: 1000 })
+      for (const f of data || []) { const full = `${prefix}/${f.name}`; if (f.id) paths.push(full); else await walk(full) }
+    }
+    await walk(me)
+    for (let i = 0; i < paths.length; i += 100) await sb.storage.from(BUCKET).remove(paths.slice(i, i + 100))
+    // 2) акаунт і всі записи
+    const { error } = await sb.rpc('delete_my_account'); if (error) throw error
+    await sb.auth.signOut()
   },
   async reset() {}, async clearMine() {},
 }
