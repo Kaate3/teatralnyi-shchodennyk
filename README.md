@@ -42,7 +42,10 @@ npm run dev
 
 1. Створіть проєкт на supabase.com (план Free).
 2. **SQL Editor → New query**: вставте весь вміст `supabase/migrations/0001_init.sql` і натисніть **Run**.
-3. **Project Settings → API**: скопіюйте `Project URL` і `anon public` ключ.
+3. Скопіюйте два значення:
+   - `Project URL` — у **Project Settings → Data API** (або кнопка **Connect** угорі).
+   - **Publishable key** (`sb_publishable_…`) — у **Project Settings → API Keys** (або Ctrl+K → `API Keys`). Якщо бачите лише вкладку **Legacy API keys**, беріть рядок `anon` / `public`.
+   - **Secret key** (`sb_secret_…`) і `service_role` не беріть: вони дають повний доступ до бази й не повинні потрапляти на сайт.
 
 ### 2. Вхід через Google
 
@@ -59,7 +62,7 @@ npm run dev
 
 1. Репозиторій → **Settings → Secrets and variables → Actions → New repository secret**:
    - `VITE_SUPABASE_URL` — Project URL
-   - `VITE_SUPABASE_ANON_KEY` — anon public ключ (він публічний за задумом, захист даних забезпечують правила RLS)
+   - `VITE_SUPABASE_ANON_KEY` — publishable key (`sb_publishable_…`) або legacy `anon` ключ. Він публічний за задумом, а дані захищають правила RLS.
 2. **Settings → Pages → Source: GitHub Actions**.
 3. **Actions → «Публікація на GitHub Pages» → Run workflow** (далі сайт оновлюється сам після кожного коміту).
 4. Сайт: `https://kaate3.github.io/teatralnyi-shchodennyk/`
