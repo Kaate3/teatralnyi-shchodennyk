@@ -159,7 +159,8 @@ Deno.serve(async (req) => {
     if (req.method === 'GET') {
       const u = new URL(req.url)
       const state = u.searchParams.get('state') || ''
-      const { data: row } = state ? await db.from('google_calendar').select('*').eq('state', state).maybeSingle() : { data: null }
+      const { data: row, error: readErr } = state ? await db.from('google_calendar').select('*').eq('state', state).maybeSingle() : { data: null, error: null }
+      if (readErr) return new Response('База недоступна для функції: ' + readErr.message, { status: 500, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
       const back = (row?.return_to || '').split('#')[0].split('?')[0]
       const go = (res: string) => new Response(null, { status: 302, headers: { Location: back ? `${back}?gcal=${res}#cabinet` : 'about:blank' } })
       if (!row) return new Response('Посилання застаріло. Поверніться в щоденник і натисніть «Підключити» ще раз.', { status: 400, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
@@ -194,7 +195,8 @@ Deno.serve(async (req) => {
       const ret = String(body.return_to || '')
       if (!origin || !ret.startsWith(origin + '/')) return json({ error: 'Невідома адреса повернення.' }, 400)
       const state = crypto.randomUUID() + crypto.randomUUID()
-      await db.from('google_calendar').upsert({ user_id: user.id, state, return_to: ret, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+      const { error: saveErr } = await db.from('google_calendar').upsert({ user_id: user.id, state, return_to: ret, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+      if (saveErr) return json({ error: `База не зберегла підключення: ${saveErr.message}. Перевірте, що запущено 0004_google_calendar.sql і що функції доступний service role key.` }, 500)
       const url = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
         client_id: env('GOOGLE_CLIENT_ID'), redirect_uri: SELF_URL, response_type: 'code', scope: SCOPE,
         access_type: 'offline', prompt: 'consent', include_granted_scopes: 'true', state,
