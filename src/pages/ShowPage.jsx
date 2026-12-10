@@ -5,7 +5,7 @@ import { PHOTO_KINDS } from '../lib/constants.js'
 import { Frame, Poster, Roses, Rule, EmptyStage } from '../components/Ornaments.jsx'
 import { StatusBadge, Avatar, nameOf } from '../components/ShowBits.jsx'
 import Ticket from '../components/Ticket.jsx'
-import { fmtDate, fmtTime, WEEKDAYS, tiltFor, go, useReveal } from '../lib/util.js'
+import { fmtDate, fmtTime, WEEKDAYS, tiltFor, go, useReveal, googleCalUrl } from '../lib/util.js'
 
 export default function ShowPage({ id }) {
   const { items } = useData()
@@ -16,7 +16,7 @@ export default function ShowPage({ id }) {
 
 /* Розворот програмки. owner — чий це запис (для чужого профілю), readOnly — без редагування */
 export function ShowDetail({ item: s, owner, readOnly = false }) {
-  const { thMap, me, reload } = useData()
+  const { thMap, me, reload, calendar = {} } = useData()
   const [ask, setAsk] = useState(false)
   const [zoom, setZoom] = useState(null)
   const ref = useReveal()
@@ -47,6 +47,13 @@ export function ShowDetail({ item: s, owner, readOnly = false }) {
               <div className="max-w-[380px] mx-auto mt-8">
                 <div className="font-script text-terra text-[30px] leading-none text-center mb-3" style={{ transform: 'rotate(-3deg)' }}>{e.status === 'seen' ? 'квиток на памʼять' : 'ваш квиток'}</div>
                 <Ticket show={s} theatre={th?.name} used={e.status === 'seen'} style={{ transform: 'rotate(1.2deg)' }} />
+                {e.status === 'planned' && new Date(s.starts_at) > Date.now() && (
+                  <div className="text-center mt-6">
+                    {calendar.connected
+                      ? <p className="italic text-sage-deep">✓ Вже у вашому Google Календарі</p>
+                      : <a className="btn btn-ghost" href={googleCalUrl(s, th)} target="_blank" rel="noopener noreferrer">Додати в Google Календар</a>}
+                  </div>
+                )}
               </div>
             )}
             <dl className="mt-7 space-y-2 max-w-[340px] mx-auto">

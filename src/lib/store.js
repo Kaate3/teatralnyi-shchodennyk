@@ -170,6 +170,9 @@ const demo = {
     db.profiles = db.profiles.filter((p) => p.id !== me)
     db.me = db.profiles[0]?.id; db.loggedIn = false; persist(); authCbs.forEach((f) => f(null))
   },
+  async calendarStatus() { return { available: false, demo: true } },
+  async calendarConnect() { throw new Error('У демоверсії Google Календар не підключається.') },
+  async calendarDisconnect() {}, async calendarSyncAll() {},
   async reset() { const me = db.me; db = { ...seed(), me, loggedIn: true }; persist() },
   async clearMine() { const ids = db.entries.filter((e) => e.user_id === db.me).map((e) => e.show_id); db.entries = db.entries.filter((e) => e.user_id !== db.me); db.shows = db.shows.filter((s) => !ids.includes(s.id) || db.entries.some((e) => e.show_id === s.id)); persist() },
 }
@@ -212,6 +215,15 @@ async function itemsFromEntries(entries) {
   }))
 }
 const meId = async () => (await sb.auth.getUser()).data.user?.id
+
+// Google Календар (Edge Function google-calendar). Синхронізація йде у фоні й не заважає збереженню.
+let calConnected = false
+const calCall = async (body) => {
+  const { data, error } = await sb.functions.invoke('google-calendar', { body })
+  if (error || !data || data.error) throw new Error(data?.error || 'Google Календар не відповідає.')
+  return data
+}
+const calSync = (body) => { if (calConnected) calCall({ action: 'sync', ...body }).catch((e) => console.warn('Календар:', e.message)) }
 
 const remote = {
   async session() { return must(await sb.auth.getSession()).session },
@@ -256,7 +268,7 @@ const remote = {
     const inv = await withAvatars(must(await sb.from('profiles').select(PROFILE_COLS).in('id', [...new Set(entries.map((e) => e.invited_by))])))
     return items.map((it) => ({ ...it, inviter: inv.find((p) => p.id === it.entry.invited_by) }))
   },
-  async respondInvite(entryId, accept) { must(await sb.from('entries').update({ invite_state: accept ? 'accepted' : 'declined' }).eq('id', entryId)) },
+  async respondInvite(entryId, accept) { must(await sb.from('entries').update({ invite_state: accept ? 'accepted' : 'declined' }).eq('id', entryId)); calSync({ entry_ids: [entryId] }) },
   async saveShow({ show, entry, inviteIds = [], uninviteIds = [], posterFile, newPhotos = [], removedPhotoIds = [] }) {
     const me = await meId()
     const row = pick(show, SHOW_FIELDS); row.starts_at = show.starts_at || null
@@ -281,11 +293,14 @@ const remote = {
       const path = await upload((await compressImage(p.file, 1200)).blob, `shows/${id}`)
       must(await sb.from('photos').insert({ show_id: id, kind: p.kind, path }))
     }
+    calSync({ show_ids: [id] })
     return id
   },
   async removeFromDiary(showId) {
     const me = await meId()
+    const mine = must(await sb.from('entries').select('id').eq('show_id', showId).eq('user_id', me))
     must(await sb.from('entries').delete().eq('show_id', showId).eq('user_id', me))
+    calSync({ entry_ids: mine.map((x) => x.id) })
     const left = must(await sb.from('entries').select('id').eq('show_id', showId).neq('invite_state', 'pending'))
     if (!left.length) await sb.from('shows').delete().eq('id', showId)
   },
@@ -321,6 +336,7 @@ const remote = {
   },
   async deleteAccount() {
     const me = await meId()
+    if (calConnected) await calCall({ action: 'disconnect' }).catch(() => {})
     // 1) файли користувача у сховищі: {me}/avatars, {me}/posters, {me}/shows/{id}
     const paths = []
     const walk = async (prefix) => {
@@ -333,6 +349,12 @@ const remote = {
     const { error } = await sb.rpc('delete_my_account'); if (error) throw error
     await sb.auth.signOut()
   },
+  async calendarStatus() {
+    try { const d = await calCall({ action: 'status' }); calConnected = !!d.connected; return d } catch { calConnected = false; return { available: false } }
+  },
+  async calendarConnect() { const d = await calCall({ action: 'start', return_to: location.origin + location.pathname }); location.href = d.url },
+  async calendarDisconnect() { await calCall({ action: 'disconnect' }); calConnected = false },
+  async calendarSyncAll() { return calCall({ action: 'sync_all' }) },
   async reset() {}, async clearMine() {},
 }
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useData } from '../App.jsx'
 import { api, MODE, validUsername } from '../lib/store.js'
 import { Heading, Frame, Rule, Roses, Poster, EmptyStage, Fragment } from '../components/Ornaments.jsx'
@@ -136,6 +136,8 @@ export default function Cabinet() {
         )}
       </section>
 
+      <CalendarLink />
+
       <section className="max-w-md mx-auto px-5 py-10">
         <Rule />
         <h2 className="font-old uppercase text-center text-[24px] mt-6">Налаштування</h2>
@@ -171,3 +173,55 @@ export default function Cabinet() {
     </div>
   )
 }
+
+/* Google Календар: заплановані вистави самі зʼявляються в календарі «Театральний щоденник» */
+function CalendarLink() {
+  const { calendar = {}, reload } = useData()
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState('')
+  useEffect(() => {
+    const r = new URLSearchParams(location.search).get('gcal')
+    if (!r) return
+    setNote({ ok: 'Календар підключено. Заплановані вистави вже в ньому.', cancel: 'Підключення скасовано.', error: 'Google не дав доступу. Спробуйте ще раз.' }[r] || '')
+    history.replaceState(null, '', location.pathname + location.hash)
+  }, [])
+  const run = (f, done) => async () => { setBusy(true); setNote(''); try { await f(); if (done) setNote(done); await reload() } catch (e) { setNote(e.message) } setBusy(false) }
+  return (
+    <section className="max-w-md mx-auto px-5 py-6">
+      <div className="paper clip corners p-6 text-center">
+        <CalIcon />
+        <div className="font-script text-terra text-[34px] leading-none mt-2" style={{ transform: 'rotate(-2deg)' }}>Google Календар</div>
+        {calendar.demo ? (
+          <p className="italic text-ink/75 mt-3">На справжньому сайті сюди можна підключити свій Google Календар, і кожна запланована вистава зʼявиться там сама. У демоверсії на сторінці вистави є кнопка «Додати в Google Календар».</p>
+        ) : !calendar.available ? (
+          <p className="italic text-ink/75 mt-3">Синхронізація з Google Календарем на цьому сайті ще не налаштована. На сторінці кожної вистави є кнопка «Додати в Google Календар».</p>
+        ) : calendar.connected ? (
+          <>
+            <p className="mt-3"><span className="text-sage-deep">✓ Підключено.</span> Кожна вистава зі статусом «Заплановано» сама зʼявляється в календарі <b className="font-semibold">«Театральний щоденник»</b> з нагадуваннями за день і за дві години. Зміни дати чи театру теж переносяться туди.</p>
+            <div className="flex gap-2 justify-center flex-wrap mt-4">
+              <button className="btn btn-ghost" disabled={busy} onClick={run(() => api.calendarSyncAll(), 'Календар оновлено.')}>Оновити все</button>
+              <button className="btn btn-ghost" disabled={busy} onClick={run(() => api.calendarDisconnect(), 'Календар відʼєднано. Події, що вже є, залишилися.')}>Відʼєднати</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="mt-3">Підключіть свій Google Календар, і кожна запланована вистава зʼявиться в ньому сама: з театром, місцем у залі й нагадуваннями.</p>
+            <p className="text-[15px] italic text-ink/65 mt-2">Щоденник створить окремий календар «Театральний щоденник» і бачитиме лише його, а не інші ваші події.</p>
+            <button className="btn btn-primary mt-4" disabled={busy} onClick={run(() => api.calendarConnect())}>{busy ? 'Відкриваю Google…' : 'Підключити Google Календар'}</button>
+          </>
+        )}
+        {note && <p className="mt-3 italic text-velvet">{note}</p>}
+      </div>
+    </section>
+  )
+}
+
+const CalIcon = () => (
+  <svg viewBox="0 0 48 48" width="44" height="44" className="mx-auto" aria-hidden="true">
+    <rect x="6" y="10" width="36" height="32" rx="2" fill="#f7efd9" stroke="#B08D57" strokeWidth="1.6" />
+    <rect x="6" y="10" width="36" height="9" fill="#5C1A24" />
+    <path d="M15 6v8M33 6v8" stroke="#B08D57" strokeWidth="2.4" strokeLinecap="round" />
+    <path d="M16 27c0 6 16 6 16 0-3-1.2-13-1.2-16 0z" fill="#5C1A24" />
+    <path d="M19 28.5q1.4-1.4 2.8 0M26.2 28.5q1.4-1.4 2.8 0" stroke="#f7efd9" strokeWidth="1" fill="none" />
+  </svg>
+)

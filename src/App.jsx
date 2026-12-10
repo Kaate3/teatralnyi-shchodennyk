@@ -40,8 +40,8 @@ export default function App() {
 
   const reload = useCallback(async () => {
     try {
-      const [me, items, theatres, invitations, friends] = await Promise.all([api.myProfile(), api.diary(), api.theatres(), api.invitations(), api.friends()])
-      setData({ me, items: items || [], theatres, invitations, friends }); setErr('')
+      const [me, items, theatres, invitations, friends, calendar] = await Promise.all([api.myProfile(), api.diary(), api.theatres(), api.invitations(), api.friends(), api.calendarStatus()])
+      setData({ me, items: items || [], theatres, invitations, friends, calendar }); setErr('')
     } catch (e) { setErr(e.message || String(e)) }
   }, [])
   useEffect(() => { if (session) reload() }, [session, reload])

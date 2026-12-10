@@ -62,3 +62,25 @@ export const showAvg = (i) => i.entry?.rating || 0
 export const art = (name) => `${import.meta.env.BASE_URL}art/${name}`
 
 export const ROMAN_YEAR = (y) => { const m = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let s = ''; for (const [v, r] of m) while (y >= v) { s += r; y -= v } return s }
+
+// тривалість «2 год 30 хв», «2:30», «150 хв» → хвилини (за замовчуванням 2,5 години)
+export function durationMin(d) {
+  if (!d) return 150
+  const s = String(d).toLowerCase().replace(',', '.')
+  const hm = s.match(/(\d{1,2}):(\d{2})/); if (hm) return +hm[1] * 60 + +hm[2]
+  const h = s.match(/(\d+(?:\.\d+)?)\s*(год|h)/), m = s.match(/(\d+)\s*(хв|min)/)
+  const t = (h ? +h[1] * 60 : 0) + (m ? +m[1] : 0)
+  return t ? Math.min(t, 720) : 150
+}
+
+// Готова подія в Google Календарі: відкривається з уже заповненими полями
+export function googleCalUrl(show, theatre) {
+  if (!show.starts_at) return ''
+  const z = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+  const a = new Date(show.starts_at), b = new Date(a.getTime() + durationMin(show.duration) * 60000)
+  const e = show.entry || {}
+  const seat = [e.seat_row && `ряд ${e.seat_row}`, e.seat_number && `місце ${e.seat_number}`].filter(Boolean).join(', ')
+  const details = [show.playwright && `Автор: ${show.playwright}`, show.stage && `Сцена: ${show.stage}`, seat && `Місце: ${seat}`, show.url, `${location.origin}${location.pathname}#show-${show.id}`].filter(Boolean).join('\n')
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: `🎭 ${show.title}`, dates: `${z(a)}/${z(b)}`, details, location: [theatre?.name, theatre?.address].filter(Boolean).join(', '), ctz: 'Europe/Kyiv' })
+  return `https://calendar.google.com/calendar/render?${q}`
+}
