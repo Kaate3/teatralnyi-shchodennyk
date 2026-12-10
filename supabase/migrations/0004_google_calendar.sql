@@ -17,3 +17,5 @@ create table if not exists public.google_calendar (
 alter table public.google_calendar enable row level security;
 -- жодних правил доступу: таблиця закрита для anon і authenticated, працює лише service role
 revoke all on public.google_calendar from anon, authenticated;
+-- нові проєкти Supabase не дають прав на таблиці автоматично — даємо їх лише service role
+grant select, insert, update, delete on public.google_calendar to service_role;
