@@ -3,6 +3,7 @@ import { useData } from '../App.jsx'
 import { stats, yearsOf } from '../lib/stats.js'
 import { Frame, Poster, Roses, WaxSeal } from '../components/Ornaments.jsx'
 import { Avatar, nameOf } from '../components/ShowBits.jsx'
+import Ticket from '../components/Ticket.jsx'
 import { MONTHS_NOM, plural, art, go, ROMAN_YEAR } from '../lib/util.js'
 
 const MONTH_LOC = ['січні', 'лютому', 'березні', 'квітні', 'травні', 'червні', 'липні', 'серпні', 'вересні', 'жовтні', 'листопаді', 'грудні']
@@ -29,7 +30,7 @@ export default function Recap({ year }) {
   ] : [
     <Slide key="cover" bg="hero.jpg" dark pos="50% 45%">
       <div className="font-script text-[40px] leading-none">мій театральний</div>
-      <h1 className="font-display uppercase text-[clamp(90px,30vw,150px)] leading-[.85] mt-1">{year}</h1>
+      <h1 className="font-display uppercase text-[clamp(90px,30vw,150px)] leading-[.85] mt-1 foil foil-anim [filter:drop-shadow(0_3px_10px_rgba(0,0,0,.45))]">{year}</h1>
       <div className="smallcaps tracking-[.2em] text-[16px] mt-4">{nameOf(me)} · @{me.username}</div>
       <div className="mt-10 text-[15px] italic opacity-80">гортайте вбік →</div>
     </Slide>,
@@ -38,6 +39,17 @@ export default function Recap({ year }) {
       <div className="font-old text-[clamp(120px,40vw,190px)] leading-none mt-2">{n}</div>
       <div className="font-display uppercase text-[36px] leading-none">{plural(n, 'раз', 'рази', 'разів')}</div>
       <p className="text-[20px] mt-6">у {st.theatresCount} {plural(st.theatresCount, 'театрі', 'театрах', 'театрах')}{st.spent ? <>, на квитки пішло {st.spent.toLocaleString('uk-UA')} грн</> : null}</p>
+    </Slide>,
+    <Slide key="tickets" bg="paper.jpg">
+      <div className="font-script text-terra text-[40px] leading-none">колекція квитків</div>
+      <div className="relative mt-6 mx-auto w-[86%]" style={{ height: `${Math.min(4, n) * 16 + 30}vw`, maxHeight: Math.min(4, n) * 70 + 140 }}>
+        {[...st.seen].sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at)).slice(-4).map((t, i, arr) => (
+          <div key={t.id} className="absolute inset-x-0 recap-fan" style={{ top: `${i * (100 / (arr.length + 1.4))}%`, '--r': `${(i % 2 ? 1 : -1) * (2 + i)}deg`, animationDelay: `${.25 + i * .18}s`, zIndex: i }}>
+            <Ticket show={t} theatre={thMap[t.theatre_id]?.name} used />
+          </div>
+        ))}
+      </div>
+      <p className="italic text-[18px] mt-4 text-ink/80">{n > 4 ? `і ще ${n - 4} — усі в щоденнику` : 'кожен — у щоденнику'}</p>
     </Slide>,
     <Slide key="months" bg="paradise.jpg" dark>
       <div className="font-script text-[38px] leading-none">найтеатральніший місяць</div>

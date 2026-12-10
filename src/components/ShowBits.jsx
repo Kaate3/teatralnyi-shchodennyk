@@ -1,8 +1,8 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { useData } from '../App.jsx'
-import { Rose, Roses, Poster } from './Ornaments.jsx'
+import { Rose, Roses } from './Ornaments.jsx'
 import { statusLabel } from '../lib/constants.js'
-import { fmtShort, fmtTime, fmtDate, go, art } from '../lib/util.js'
+import { art } from '../lib/util.js'
 
 const PORTRAITS = [['ermine.jpg', '50% 14%'], ['angel.jpg', '62% 18%'], ['venus.jpg', '50% 30%'], ['flowers.jpg', '50% 50%'], ['hora.jpg', '45% 8%']]
 export function portraitFor(id = '') { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0; return PORTRAITS[Math.abs(h) % PORTRAITS.length] }
@@ -56,34 +56,4 @@ export function Companions({ item, className = '' }) {
 export function StatusBadge({ status }) {
   const c = status === 'seen' ? 'bg-sage-deep text-paper-light' : status === 'planned' ? 'bg-terra text-paper-light' : 'bg-gold/25 text-velvet border border-gold/60'
   return <span className={`inline-block px-2 py-0.5 text-[13px] smallcaps ${c}`}>{statusLabel(status)}</span>
-}
-
-/* Вінтажний квиток з корінцем, що «відривається» */
-export function Ticket({ item, onOpen }) {
-  const { thMap } = useData()
-  const [torn, setTorn] = useState(false)
-  const th = thMap[item.theatre_id]
-  const e = item.entry
-  const open = () => { setTorn(true); setTimeout(() => (onOpen ? (onOpen(item), setTorn(false)) : go(`show-${item.id}`)), 520) }
-  return (
-    <div role="button" tabIndex={0} onClick={open} onKeyDown={(ev) => ev.key === 'Enter' && open()} className={`ticket w-full text-left cursor-pointer ${torn ? 'torn-off' : ''}`} aria-label={`Відкрити: ${item.title}`}>
-      <div className="body relative grid grid-cols-[60px_minmax(0,1fr)] gap-3 p-3 pl-4 overflow-hidden">
-        <div className="w-[60px] aspect-[2/3] overflow-hidden border border-gold/50"><Poster show={item} small /></div>
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 flex-wrap"><StatusBadge status={e.status} /><span className="smallcaps text-[14px] text-sage-deep truncate">{th?.name || 'Театр'}</span></div>
-          <div className="font-old uppercase text-velvet text-[19px] leading-[1.05] mt-1 [text-wrap:balance]">{item.title}</div>
-          <div className="text-[15px] text-ink/75 truncate">{item.starts_at ? `${fmtDate(item.starts_at)}, ${fmtTime(item.starts_at)}` : 'дату не обрано'}</div>
-          <div className="mt-1 flex flex-col gap-0.5 items-start text-[15px]"><Ratings item={item} compact /><Companions item={item} /></div>
-        </div>
-        <span className="absolute right-2 bottom-0 font-script text-[46px] leading-none text-velvet/[.08] select-none" aria-hidden="true">Teatro</span>
-      </div>
-      <div className="stub flex flex-col items-center justify-center text-center px-1 py-3">
-        <span className="smallcaps text-[12px] text-sage-deep">ряд</span>
-        <span className="font-display text-velvet text-[20px] leading-none">{e.seat_row || '—'}</span>
-        <span className="smallcaps text-[12px] text-sage-deep mt-1">місце</span>
-        <span className="font-display text-velvet text-[18px] leading-none">{e.seat_number || '—'}</span>
-        <span className="text-[13px] mt-1.5 text-ink/70 whitespace-nowrap">{fmtShort(item.starts_at)}</span>
-      </div>
-    </div>
-  )
 }

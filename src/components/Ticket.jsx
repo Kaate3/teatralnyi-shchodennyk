@@ -30,7 +30,7 @@ function Barcode({ seed, className = '' }) {
 }
 
 /* Справжній театральний квиток: основна частина + контроль, що відривається */
-export default function Ticket({ show, theatre }) {
+export default function Ticket({ show, theatre, used = false, torn = false, className = '', style }) {
   const dt = show.starts_at ? new Date(show.starts_at) : null
   const h = hash(show.id)
   const serial = String(h % 1000000).padStart(6, '0')
@@ -40,7 +40,7 @@ export default function Ticket({ show, theatre }) {
   const price = show.entry?.price
   const hall = show.stage || 'Глядацька зала'
   return (
-    <div className="rt-wrap">
+    <div className={`rt-wrap ${torn ? 'is-torn' : ''} ${className}`} style={style}>
       <div className="rt">
         {/* основна частина */}
         <div className="rt-main">
@@ -64,6 +64,7 @@ export default function Ticket({ show, theatre }) {
           </div>
           <div className="rt-serial">{series} № {serial}</div>
         </div>
+        {used && <UsedStamp />}
 
         {/* контроль */}
         <div className="rt-stub">
@@ -78,5 +79,19 @@ export default function Ticket({ show, theatre }) {
         </div>
       </div>
     </div>
+  )
+}
+
+/* Штамп контролера «погашено» */
+function UsedStamp() {
+  return (
+    <svg viewBox="0 0 100 100" className="rt-used" aria-label="Квиток погашено">
+      <defs><path id="rtu" d="M50 50 m-34 0 a34 34 0 1 1 68 0 a34 34 0 1 1 -68 0" /></defs>
+      <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" strokeWidth="3" />
+      <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" strokeWidth="1.2" />
+      <text fontSize="10" fill="currentColor" letterSpacing="2.2" fontFamily="'Cormorant SC', serif" fontWeight="600"><textPath href="#rtu">· ПЕРЕГЛЯНУТО · ТЕАТРАЛЬНИЙ ЩОДЕННИК</textPath></text>
+      <rect x="14" y="40" width="72" height="20" fill="#f7efd9" opacity=".6" />
+      <text x="50" y="55.5" textAnchor="middle" fontSize="15" fill="currentColor" fontFamily="Forum, serif" letterSpacing="1.5">ПОГАШЕНО</text>
+    </svg>
   )
 }

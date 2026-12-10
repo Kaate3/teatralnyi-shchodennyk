@@ -12,6 +12,7 @@ export default {
         gold: { DEFAULT: '#B08D57', light: '#D4B98A' },
       },
       fontFamily: {
+        forum: ['Forum', 'Oranienbaum', 'serif'],
         display: ['Oranienbaum', '"Old Standard TT"', 'serif'],
         old: ['"Old Standard TT"', 'Georgia', 'serif'],
         sc: ['"Cormorant SC"', '"Cormorant Garamond"', 'serif'],

@@ -53,15 +53,6 @@ body {
 .tilt { transition: transform .5s cubic-bezier(.2,.8,.2,1); }
 @media (hover:hover) { .tilt:hover { transform: rotate(0deg) translateY(-4px) !important; } }
 
-/* квиток */
-.ticket { position: relative; display: grid; grid-template-columns: minmax(0,1fr) 88px; filter: drop-shadow(0 8px 12px rgba(30,27,22,.22)); }
-.ticket .stub, .ticket .body {
-  background-color: #f6f1e3; background-image: var(--paper-img); background-size: 900px;
-  -webkit-mask: radial-gradient(circle 9px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
-          mask: radial-gradient(circle 9px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; }
-.ticket .stub { border-left: 2px dashed rgba(92,26,36,.45); transition: transform .6s cubic-bezier(.3,1.4,.4,1), opacity .6s; transform-origin: top left; }
-.ticket.torn-off .stub { transform: translate(16px, 26px) rotate(16deg); opacity: 0; }
-
 .polaroid { background: #fbf9f2; padding: 10px 10px 34px; box-shadow: 0 10px 18px -8px rgba(30,27,22,.45); position: relative; }
 .polaroid::before { content: ""; position: absolute; top: -9px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #e98a76, #9b2a1c 70%); box-shadow: 0 3px 4px rgba(0,0,0,.35); z-index: 2; }
@@ -129,7 +120,7 @@ body {
 .rt-main, .rt-stub {
   -webkit-mask: radial-gradient(circle 2.6cqi at var(--nx) 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 2.6cqi at var(--nx) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
           mask: radial-gradient(circle 2.6cqi at var(--nx) 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 2.6cqi at var(--nx) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat; }
-.rt-main { --nx: 100%; position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 4.4cqi 7.6cqi 3.6cqi 5cqi; color: var(--velvet);
+.rt-main { --nx: 100%; position: relative; display: flex; flex-direction: column; padding: 4.4cqi 7.6cqi 3.6cqi 5cqi; color: var(--velvet);
   background-color: #f7efd9; background-image: radial-gradient(120% 140% at 0% 0%, rgba(255,250,235,.7), transparent 60%), linear-gradient(rgba(247,239,217,.55), rgba(247,239,217,.55)), var(--paper-img, none); background-size: auto, auto, 600px; }
 .rt-guilloche { position: absolute; width: 62cqi; right: -12cqi; top: 50%; transform: translateY(-50%); color: rgba(92,26,36,.10); pointer-events: none; }
 .rt-frame { position: absolute; inset: 2.2cqi 2.8cqi 2.2cqi 2.2cqi; border: 3px double rgba(176,141,87,.85); pointer-events: none; }
@@ -139,7 +130,7 @@ body {
 .rt-title { position: relative; font-family: Forum, Oranienbaum, serif; text-transform: uppercase; font-size: clamp(16px, 6.6cqi, 30px); line-height: 1; margin-top: .4cqi; letter-spacing: .02em;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-wrap: balance; }
 .rt-author { position: relative; margin-top: .4cqi; font: italic 500 clamp(10px, 2.9cqi, 14px)/1.2 "Cormorant Garamond", serif; color: rgba(30,27,22,.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rt-grid { position: relative; margin-top: auto; padding-top: 0; display: grid; grid-template-columns: 1.5fr 1fr .8fr .9fr; border-top: 1px solid rgba(92,26,36,.35); border-bottom: 1px solid rgba(92,26,36,.35); }
+.rt-grid { position: relative; margin-top: auto; padding-top: 0; display: grid; grid-template-columns: 1.9fr 1fr .7fr .85fr; border-top: 1px solid rgba(92,26,36,.35); border-bottom: 1px solid rgba(92,26,36,.35); }
 .rt-grid > div { padding: .8cqi 1.2cqi; border-left: 1px solid rgba(92,26,36,.2); display: flex; flex-direction: column; min-width: 0; }
 .rt-grid > div:first-child { border-left: 0; padding-left: 0; }
 .rt-grid b { font: 600 clamp(8px, 2.1cqi, 11px)/1.2 "Cormorant SC", serif; letter-spacing: .14em; color: rgba(30,27,22,.6); }
@@ -163,6 +154,29 @@ body {
 .rt-main::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 48%, transparent 60%); transform: translateX(-120%); pointer-events: none; }
 .is-out .rt-main::after { animation: shine 1.4s .7s ease-out; }
 @keyframes shine { to { transform: translateX(120%); } }
+
+.rt { position: relative; }
+.rt-stub { transition: transform .6s cubic-bezier(.3,1.3,.4,1), opacity .6s; transform-origin: 0 0; }
+.rt-wrap.is-torn .rt-stub { transform: translate(5cqi, 9cqi) rotate(14deg); opacity: 0; }
+.rt-used { position: absolute; width: 25cqi; left: 64%; top: 60%; transform: translate(-50%, -50%) rotate(-14deg); color: rgba(163,39,28,.78); mix-blend-mode: multiply; pointer-events: none;
+  -webkit-mask: radial-gradient(circle at 30% 40%, #000 40%, rgba(0,0,0,.55) 70%, #000 90%); mask: radial-gradient(circle at 30% 40%, #000 40%, rgba(0,0,0,.55) 70%, #000 90%); }
+.rt-link { display: block; cursor: pointer; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+@media (hover:hover) { .rt-link:hover { transform: translateY(-4px) rotate(0deg) !important; } }
+
+/* латунна табличка під постером */
+.plaque { background: linear-gradient(135deg, #e9d3a1 0%, #b08d57 30%, #f3e3bd 52%, #9c7840 78%, #d9bf88 100%); color: #3a2410;
+  box-shadow: 0 6px 12px -6px rgba(30,20,10,.55), inset 0 0 0 1px rgba(255,255,255,.4), inset 0 0 0 3px rgba(110,84,48,.35); }
+.plaque::before, .plaque::after { content: ""; position: absolute; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff4d6, #7a5a2c 70%); }
+.plaque::before { left: 5px; } .plaque::after { right: 5px; }
+
+/* картка програмки: золоті кути */
+.corners { position: relative; }
+.corners::before, .corners::after { content: ""; position: absolute; width: 46px; height: 46px; pointer-events: none; border: 1px solid var(--gold); opacity: .8; }
+.corners::before { top: 10px; left: 10px; border-right: 0; border-bottom: 0; box-shadow: -4px -4px 0 -3px var(--gold); }
+.corners::after { bottom: 10px; right: 10px; border-left: 0; border-top: 0; box-shadow: 4px 4px 0 -3px var(--gold); }
+
+.recap-fan { transform: rotate(var(--r)); opacity: 0; animation: fan-in .7s cubic-bezier(.3,1.3,.4,1) forwards; }
+@keyframes fan-in { from { opacity: 0; transform: translateY(40px) rotate(0deg) scale(.92); } to { opacity: 1; transform: rotate(var(--r)); } }
 
 /* квиток у конверті на головній */
 .ticket-env { --lift: translateY(-130%); --out: translateY(16%) rotate(-3.5deg) scale(1.07); }

@@ -3,7 +3,8 @@ import L from 'leaflet'
 import { useData } from '../App.jsx'
 import { STATUSES, GENRES } from '../lib/constants.js'
 import { Heading, Frame, Poster, EmptyStage, MaskStamp, Rule } from '../components/Ornaments.jsx'
-import { Ticket, Ratings, StatusBadge, nameOf } from '../components/ShowBits.jsx'
+import { Ratings, Companions, StatusBadge, nameOf } from '../components/ShowBits.jsx'
+import Ticket from '../components/Ticket.jsx'
 import { yearOf, showAvg, tiltFor, MONTHS_NOM, fmtTime, fmtDate, go } from '../lib/util.js'
 
 const VIEWS = [['wall', 'Афішна стіна'], ['tickets', 'Квитки'], ['calendar', 'Календар'], ['map', 'Мапа']]
@@ -100,7 +101,7 @@ export function DiaryViews({ items, view, onView, onOpen, storeKey }) {
           : view === 'calendar' ? <CalendarView list={list} onOpen={onOpen} />
           : view === 'map' ? <MapView list={list} />
           : !list.length ? <EmptyStage title="Нічого не знайшлося" text="Спробуйте змінити фільтри або пошук." />
-          : view === 'tickets' ? <div className="grid md:grid-cols-2 gap-5 max-w-4xl mx-auto">{list.map((s) => <Ticket key={s.id} item={s} onOpen={onOpen} />)}</div>
+          : view === 'tickets' ? <div className="grid md:grid-cols-2 gap-x-8 gap-y-10 max-w-5xl mx-auto py-4">{list.map((s) => <TicketCard key={s.id} item={s} onOpen={onOpen} />)}</div>
           : <Wall list={list} onOpen={onOpen} />}
       </div>
     </>
@@ -127,13 +128,33 @@ function Wall({ list, onOpen }) {
       {list.map((s, i) => (
         <Opener key={s.id} item={s} onOpen={onOpen} className="tilt block relative" style={{ transform: `rotate(${tiltFor(s.id, 4)}deg)`, marginTop: i % 3 === 1 ? 28 : i % 3 === 2 ? 10 : 0 }}>
           <Frame innerClass="aspect-[2/3]"><Poster show={s} theatre={thMap[s.theatre_id]?.name} /></Frame>
-          <div className="mx-auto -mt-3 relative w-[88%] paper clip px-2 py-1.5 text-center">
-            <div className="font-old uppercase text-[15px] sm:text-[17px] leading-tight line-clamp-2">{s.title}</div>
-            <div className="text-[13px] text-ink/70 truncate">{thMap[s.theatre_id]?.name || '—'}</div>
-            <div className="mt-0.5 flex justify-center">{s.entry.status === 'seen' ? <Ratings item={s} compact /> : <StatusBadge status={s.entry.status} />}</div>
+          <div className="plaque mx-auto -mt-3 relative w-[84%] px-4 py-1.5 text-center">
+            <div className="font-forum uppercase tracking-[.04em] text-[14px] sm:text-[16px] leading-tight line-clamp-2">{s.title}</div>
+            <div className="smallcaps text-[11px] sm:text-[12px] tracking-[.12em] text-[#3a2410]/75 truncate">{thMap[s.theatre_id]?.name || '—'}</div>
           </div>
+          <div className="mt-2 flex justify-center">{s.entry.status === 'seen' ? <Ratings item={s} compact /> : <StatusBadge status={s.entry.status} />}</div>
         </Opener>
       ))}
+    </div>
+  )
+}
+
+/* Квиток у колекції: клік відриває контроль і відкриває виставу */
+function TicketCard({ item, onOpen }) {
+  const { thMap } = useData()
+  const [torn, setTorn] = useState(false)
+  const open = () => { setTorn(true); setTimeout(() => (onOpen ? (onOpen(item), setTorn(false)) : go(`show-${item.id}`)), 520) }
+  const seen = item.entry.status === 'seen'
+  return (
+    <div>
+      <div role="button" tabIndex={0} onClick={open} onKeyDown={(ev) => ev.key === 'Enter' && open()} aria-label={`Відкрити: ${item.title}`}
+        className="rt-link" style={{ transform: `rotate(${tiltFor(item.id, 1.5)}deg)` }}>
+        <Ticket show={item} theatre={thMap[item.theatre_id]?.name} used={seen} torn={torn} />
+      </div>
+      <div className="mt-3 flex items-center justify-center gap-x-3 gap-y-1 flex-wrap text-[15px]">
+        {seen ? <Ratings item={item} compact /> : <StatusBadge status={item.entry.status} />}
+        <Companions item={item} />
+      </div>
     </div>
   )
 }

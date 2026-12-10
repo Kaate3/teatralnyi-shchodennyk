@@ -4,6 +4,7 @@ import { api } from '../lib/store.js'
 import { PHOTO_KINDS } from '../lib/constants.js'
 import { Frame, Poster, Roses, Rule, EmptyStage } from '../components/Ornaments.jsx'
 import { StatusBadge, Avatar, nameOf } from '../components/ShowBits.jsx'
+import Ticket from '../components/Ticket.jsx'
 import { fmtDate, fmtTime, WEEKDAYS, tiltFor, go, useReveal } from '../lib/util.js'
 
 export default function ShowPage({ id }) {
@@ -37,11 +38,17 @@ export function ShowDetail({ item: s, owner, readOnly = false }) {
 
   return (
     <article ref={ref} className="reveal">
-      <div className="paper clip mt-3 relative">
+      <div className="paper clip corners mt-3 relative">
         <div className="hidden lg:block absolute top-0 bottom-0 left-[38%] w-8 -ml-4 pointer-events-none" style={{ background: 'linear-gradient(90deg,transparent,rgba(30,27,22,.10),transparent)' }} />
         <div className="grid lg:grid-cols-[38%_62%]">
           <div className="p-5 sm:p-8">
             <Frame className="max-w-[min(62vw,340px)] mx-auto rotate-[-1.5deg]" innerClass="aspect-[2/3]"><Poster show={s} theatre={th?.name} /></Frame>
+            {!readOnly && e.status !== 'wish' && s.starts_at && (
+              <div className="max-w-[380px] mx-auto mt-8">
+                <div className="font-script text-terra text-[30px] leading-none text-center mb-3" style={{ transform: 'rotate(-3deg)' }}>{e.status === 'seen' ? 'квиток на памʼять' : 'ваш квиток'}</div>
+                <Ticket show={s} theatre={th?.name} used={e.status === 'seen'} style={{ transform: 'rotate(1.2deg)' }} />
+              </div>
+            )}
             <dl className="mt-7 space-y-2 max-w-[340px] mx-auto">
               {facts.map(([k, v]) => <div key={k} className="grid grid-cols-[96px_minmax(0,1fr)] gap-2"><dt className="font-script text-[26px] text-terra leading-none">{k}</dt><dd className="text-[17px] leading-snug">{v}</dd></div>)}
             </dl>
@@ -59,7 +66,8 @@ export function ShowDetail({ item: s, owner, readOnly = false }) {
           </div>
           <div className="p-5 sm:p-8 lg:border-l border-gold/30">
             <div className="flex items-center gap-2 flex-wrap"><StatusBadge status={e.status} />{(s.genres || []).map((g) => <span key={g} className="chip !min-h-0 !py-0.5 !text-[15px]">{g}</span>)}</div>
-            <h1 className="font-display uppercase text-velvet text-[clamp(42px,11vw,76px)] leading-[.92] mt-3 [text-wrap:balance]">{s.title}</h1>
+            <div className="font-script text-terra text-[30px] leading-none mt-4" style={{ transform: 'rotate(-2deg)', transformOrigin: 'left' }}>програмка вечора</div>
+            <h1 className="font-display uppercase text-velvet text-[clamp(42px,11vw,76px)] leading-[.92] mt-1 [text-wrap:balance]">{s.title}</h1>
             {s.playwright && <div className="font-old italic text-[19px] text-ink/75 mt-2">Автор п’єси — {s.playwright}</div>}
             <Rule className="my-5" />
             <div className="lg:columns-2 gap-8 [column-rule:1px_solid_rgba(176,141,87,.35)]">
