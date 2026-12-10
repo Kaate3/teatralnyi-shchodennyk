@@ -28,7 +28,7 @@ const CAL_NAME = 'Театральний щоденник'
 const TZ = 'Europe/Kyiv'
 const API = 'https://www.googleapis.com/calendar/v3'
 
-const env = (k: string) => Deno.env.get(k) || ''
+const env = (k: string) => (Deno.env.get(k) || '').trim() // випадкові пробіли при вставці секрету
 const SB_URL = env('SUPABASE_URL')
 const SELF_URL = `${SB_URL}/functions/v1/google-calendar`
 function serviceKey() {
