@@ -1,11 +1,13 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useData } from '../App.jsx'
 import { api } from '../lib/store.js'
-import { Heading, Lace, Rule, WaxSeal, Frame, Poster, EmptyStage, Fragment } from '../components/Ornaments.jsx'
+import { Heading, Lace, Rule, Frame, Poster, EmptyStage, Fragment } from '../components/Ornaments.jsx'
 import { Ratings, Avatar, nameOf } from '../components/ShowBits.jsx'
 import MonthCounter from '../components/MonthCounter.jsx'
+import Envelope, { Stamp } from '../components/Envelope.jsx'
+import Ticket from '../components/Ticket.jsx'
 import { stats, yearsOf } from '../lib/stats.js'
-import { fmtDate, fmtTime, WEEKDAYS, useNow, useReveal, plural, tiltFor, art, ROMAN_YEAR } from '../lib/util.js'
+import { fmtDate, fmtShort, fmtTime, WEEKDAYS, useNow, useReveal, plural, tiltFor, art, ROMAN_YEAR } from '../lib/util.js'
 
 export default function Home() {
   const { items, invitations } = useData()
@@ -112,11 +114,19 @@ function Season() {
 }
 
 function NextShow({ show, now }) {
-  const [open, setOpen] = useState(false)
+  const [env, setEnv] = useState('closed') // closed → open → out → back → closed
+  const timer = useRef(0)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const toggle = () => {
+    clearTimeout(timer.current)
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (env === 'closed') { setEnv('open'); timer.current = setTimeout(() => setEnv('out'), reduce ? 0 : 2100) }
+    else if (env === 'out') { setEnv('back'); timer.current = setTimeout(() => setEnv('closed'), reduce ? 0 : 800) }
+  }
   const ref = useReveal()
-  const { thMap } = useData()
-  const ms = show ? new Date(show.starts_at) - now : 0
-  const days = Math.floor(ms / 864e5), hours = Math.floor((ms % 864e5) / 36e5)
+  const { thMap, me } = useData()
+  const ms = show ? Math.max(0, new Date(show.starts_at) - now) : 0
+  const days = Math.floor(ms / 864e5), hours = Math.floor((ms % 864e5) / 36e5), mins = Math.floor((ms % 36e5) / 6e4)
   const th = show && thMap[show.theatre_id]
   return (
     <section className="relative overflow-hidden">
@@ -133,33 +143,30 @@ function NextShow({ show, now }) {
                 <div><div className="font-script text-terra text-[44px] leading-none">Коли</div><div className="text-[20px] mt-1">{fmtDate(show.starts_at)}</div><div className="italic text-ink/70">{WEEKDAYS[new Date(show.starts_at).getDay()]}, о {fmtTime(show.starts_at)}</div></div>
                 <div><div className="font-script text-terra text-[44px] leading-none">Де</div><div className="text-[20px] mt-1">{th?.name || 'театр не вказано'}</div><div className="italic text-ink/70">{show.stage || th?.address || ''}</div></div>
               </div>
-              <div className="flex justify-center gap-8 mt-8">
-                <div><div className="font-old text-[54px] leading-none text-velvet">{days}</div><div className="smallcaps text-[15px]">{plural(days, 'день', 'дні', 'днів')}</div></div>
-                <div className="w-px bg-ink/25" />
-                <div><div className="font-old text-[54px] leading-none text-velvet">{hours}</div><div className="smallcaps text-[15px]">{plural(hours, 'година', 'години', 'годин')}</div></div>
+              <div className="countdown mt-9" aria-label="До початку">
+                <div><div className="num">{days}</div><div className="lab">{plural(days, 'день', 'дні', 'днів')}</div></div>
+                <div><div className="num">{hours}</div><div className="lab">{plural(hours, 'година', 'години', 'годин')}</div></div>
+                <div><div className="num">{mins}</div><div className="lab">{plural(mins, 'хвилина', 'хвилини', 'хвилин')}</div></div>
               </div>
-              <div className="max-w-[340px] mx-auto mt-24">
-                <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={open ? 'Закрити конверт' : 'Відкрити конверт із квитком'} className={`envelope relative block w-full aspect-[7/5] ${open ? 'open' : ''}`}>
-                  <div className="velvet absolute inset-0" style={{ boxShadow: '0 22px 34px -16px rgba(30,27,22,.7)' }} />
-                  <div className="env-letter absolute left-[7%] right-[7%] top-[6%] h-[86%] z-[2] paper text-center px-4 pt-4 border border-gold/50">
-                    <div className="smallcaps text-[13px] tracking-[.2em] text-sage-deep">вхідний квиток</div>
-                    <div className="font-display uppercase text-velvet text-[24px] leading-none mt-1 truncate">{show.title}</div>
-                    <div className="text-[15px] mt-1 italic">{fmtDate(show.starts_at)} · {fmtTime(show.starts_at)}</div>
-                    <div className="text-[15px]">{[show.entry.seat_row && `ряд ${show.entry.seat_row}`, show.entry.seat_number && `місце ${show.entry.seat_number}`].filter(Boolean).join(', ') || 'місце ще не обрано'}</div>
-                  </div>
-                  <svg viewBox="0 0 140 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full z-[3] pointer-events-none" aria-hidden="true">
-                    <defs><linearGradient id="pk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#6e1c29" /><stop offset="1" stopColor="#3f0d16" /></linearGradient></defs>
-                    <path d="M0 0 L70 60 L140 0 V100 H0Z" fill="url(#pk)" />
-                    <path d="M0 100 L62 54 M140 100 L78 54" stroke="#2a060c" strokeWidth=".7" opacity=".6" />
-                  </svg>
-                  <svg viewBox="0 0 140 62" preserveAspectRatio="none" className="env-flap absolute inset-x-0 top-0 h-[62%] w-full z-[4] pointer-events-none" aria-hidden="true">
-                    <defs><linearGradient id="fl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#5a1420" /><stop offset="1" stopColor="#7d2330" /></linearGradient></defs>
-                    <path d="M0 0 H140 L70 60Z" fill="url(#fl)" /><path d="M0 0 L70 60 L140 0" fill="none" stroke="#b08d57" strokeWidth=".6" opacity=".7" />
-                  </svg>
-                  <div className="seal absolute left-1/2 top-[62%] z-[5]" style={{ transform: 'translate(-50%,-50%)' }}><WaxSeal text="T" size={70} /></div>
+              <div className="max-w-[390px] mx-auto">
+                <div className="relative" style={{ paddingTop: '46%' }}>
+                  <div className={`absolute inset-x-0 bottom-[6%] font-script text-terra text-[34px] leading-none transition-opacity duration-500 ${env === 'closed' ? 'opacity-100' : 'opacity-0'}`} style={{ transform: 'rotate(-3deg)' }}>Ваш квиток уже тут</div>
+                </div>
+                <button type="button" onClick={toggle} aria-expanded={env !== 'closed'} aria-label={env === 'out' ? 'Сховати квиток у конверт' : 'Відкрити конверт із квитком'} className="block w-full text-left">
+                  <Envelope state={env} className="ticket-env" face={
+                    <>
+                      <div className="env-address">
+                        <div className="smallcaps text-[11px] tracking-[.28em] text-ink/60">вручити особисто</div>
+                        <div className="font-script text-[30px] leading-[1.05]">{nameOf(me)}</div>
+                      </div>
+                      <Stamp src={art('venus.jpg')} label="ТЕАТР" date={fmtShort(show.starts_at)} style={{ right: '7%', bottom: '10%' }} />
+                    </>
+                  }>
+                    <Ticket show={show} theatre={th?.name} />
+                  </Envelope>
                 </button>
-                <p className="font-script text-[26px] text-velvet mt-4">{open ? 'Натисніть, щоб запечатати' : 'Відкрийте конверт'}</p>
-                {open && <a className="btn btn-ghost mt-2" href={`#show-${show.id}`}>Усі деталі вистави</a>}
+                <p className="font-script text-[28px] text-velvet mt-6">{env === 'out' ? 'Натисніть, щоб сховати в конверт' : env === 'closed' ? 'Зламайте печатку' : '…'}</p>
+                <a className={`btn btn-ghost mt-2 transition-opacity ${env === 'out' ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} href={`#show-${show.id}`} tabIndex={env === 'out' ? 0 : -1}>Усі деталі вистави</a>
               </div>
             </>
           )}
