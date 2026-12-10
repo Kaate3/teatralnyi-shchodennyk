@@ -220,7 +220,13 @@ const meId = async () => (await sb.auth.getUser()).data.user?.id
 let calConnected = false
 const calCall = async (body) => {
   const { data, error } = await sb.functions.invoke('google-calendar', { body })
-  if (error || !data || data.error) throw new Error(data?.error || 'Google Календар не відповідає.')
+  if (error) {
+    // функція відповіла помилкою: беремо її пояснення з тіла відповіді
+    let msg = ''
+    try { const r = error.context; const t = r && (await r.text()); try { msg = JSON.parse(t).error || JSON.parse(t).message || t } catch { msg = t } } catch {}
+    throw new Error(msg || error.message || 'Google Календар не відповідає.')
+  }
+  if (!data || data.error) throw new Error(data?.error || 'Google Календар не відповідає.')
   return data
 }
 const calSync = (body) => { if (calConnected) calCall({ action: 'sync', ...body }).catch((e) => console.warn('Календар:', e.message)) }
