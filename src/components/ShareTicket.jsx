@@ -1,15 +1,15 @@
 import React, { useEffect, useState } from 'react'
-import { fmtTime, MONTHS, WEEKDAYS } from '../lib/util.js'
+import { fmtTime, MONTHS, WEEKDAYS, art } from '../lib/util.js'
 import { fmtRating } from './Ornaments.jsx'
 
 /* «Зберегти квиток картинкою»: сторіз 1080×1920 для Instagram, малюється на canvas */
-const W = 1080, H = 1920
-const VELVET = '#17403D', DEEP = '#071d1d', GOLD = '#d9bd84', CREAM = '#f6efdc', TERRA = '#D0607A', INK = '#1e1b16'
+export const W = 1080, H = 1920
+export const VELVET = '#17403D', DEEP = '#071d1d', GOLD = '#d9bd84', CREAM = '#f6efdc', TERRA = '#D0607A', INK = '#1e1b16'
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) } return h >>> 0 }
 
-const FONTS = ['400 80px Forum', '400 60px "Marck Script"', '600 30px "Cormorant SC"', 'italic 500 34px "Cormorant Garamond"', '400 30px "Old Standard TT"', '700 30px "Old Standard TT"', '400 120px Oranienbaum', '600 28px Manrope']
+export const FONTS = ['400 80px Forum', '400 60px "Marck Script"', '600 30px "Cormorant SC"', 'italic 500 34px "Cormorant Garamond"', '400 30px "Old Standard TT"', '700 30px "Old Standard TT"', '400 120px Oranienbaum', '600 28px Manrope']
 
-function loadImg(src) {
+export function loadImg(src) {
   return new Promise((res) => {
     if (!src) return res(null)
     const im = new Image()
@@ -19,9 +19,9 @@ function loadImg(src) {
   })
 }
 
-function spaced(ctx, v) { if ('letterSpacing' in ctx) ctx.letterSpacing = v }
+export function spaced(ctx, v) { if ('letterSpacing' in ctx) ctx.letterSpacing = v }
 
-function wrap(ctx, text, maxW, maxLines) {
+export function wrap(ctx, text, maxW, maxLines) {
   const words = String(text).split(/\s+/); const lines = []; let cur = ''
   for (const w of words) {
     const t = cur ? cur + ' ' + w : w
@@ -33,7 +33,7 @@ function wrap(ctx, text, maxW, maxLines) {
   return lines
 }
 
-function fitTitle(ctx, text, maxW, sizes) {
+export function fitTitle(ctx, text, maxW, sizes) {
   for (const sz of sizes) {
     ctx.font = `400 ${sz}px Forum, Oranienbaum, serif`
     const lines = wrap(ctx, text.toUpperCase(), maxW, 99)
@@ -48,7 +48,7 @@ function starPath(ctx, r) {
   for (let k = 0; k < 10; k++) { const rr = k % 2 ? r * .45 : r; const a = -Math.PI / 2 + k * Math.PI / 5; ctx[k ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr) }
   ctx.closePath()
 }
-function star(ctx, x, y, r, fill) {
+export function star(ctx, x, y, r, fill) {
   ctx.save(); ctx.translate(x, y); ctx.lineJoin = 'round'
   starPath(ctx, r); ctx.fillStyle = 'rgba(242,201,76,.12)'; ctx.fill(); ctx.strokeStyle = 'rgba(242,201,76,.6)'; ctx.lineWidth = 3; ctx.stroke()
   if (fill > 0) {
@@ -94,7 +94,7 @@ function background(ctx) {
   ctx.strokeStyle = 'rgba(217,189,132,.5)'; ctx.lineWidth = 2; ctx.strokeRect(36, 170, W - 72, H - 206)
 }
 
-function poster(ctx, im, x, y, w, h) {
+export function poster(ctx, im, x, y, w, h) {
   ctx.save()
   ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 24
   ctx.fillStyle = GOLD; ctx.fillRect(x - 18, y - 18, w + 36, h + 36)
@@ -184,11 +184,23 @@ function ticket({ show, theatre, used }) {
   return c
 }
 
+/* Фото-сцена як тло сторіз: накривається оксамитовим затемненням, щоб текст читався */
+export async function photoBackdrop(ctx, img = 'stage.jpg', dim = .55) {
+  const im = await loadImg(art(img))
+  if (!im) return
+  const s = Math.max(W / im.width, H / im.height); const sw = W / s, sh = H / s
+  ctx.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, 0, 0, W, H)
+  const g = ctx.createLinearGradient(0, 0, 0, H)
+  g.addColorStop(0, `rgba(6,20,20,${dim * .7})`); g.addColorStop(.45, `rgba(6,20,20,${dim})`); g.addColorStop(1, `rgba(6,20,20,${Math.min(.95, dim + .3)})`)
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
+}
+
 export async function drawStory({ show, theatre, user }) {
   await Promise.all(FONTS.map((f) => document.fonts.load(f, 'АаБбЯя0').catch(() => {})))
   const c = document.createElement('canvas'); c.width = W; c.height = H
   const ctx = c.getContext('2d')
   background(ctx)
+  await photoBackdrop(ctx, 'stage.jpg', .6)
   const e = show.entry || {}
   const used = e.status === 'seen'
   ctx.textAlign = 'center'; ctx.fillStyle = GOLD
@@ -227,37 +239,42 @@ export async function drawStory({ show, theatre, user }) {
   return c
 }
 
-export function ShareTicket({ show, theatre, user, className = '' }) {
+/* Кнопка «поділитися картинкою»: draw() малює canvas 1080×1920, далі Instagram або завантаження */
+export function ShareImage({ draw, name, title, label = 'Поділитися', busyLabel = 'Малюю…', className = 'btn btn-ghost', alt = 'Картинка для сторіз', children }) {
   const [state, setState] = useState(null) // null | 'busy' | {url, blob} | {error}
   useEffect(() => () => { if (state?.url) URL.revokeObjectURL(state.url) }, [state])
-  const make = async () => {
-    setState('busy')
+  const make = async (e) => {
+    e?.stopPropagation(); setState('busy')
     try {
-      const c = await drawStory({ show, theatre, user })
+      const c = await draw()
       const blob = await new Promise((r) => c.toBlob(r, 'image/png'))
       if (!blob) throw new Error('blob')
       setState({ blob, url: URL.createObjectURL(blob) })
-    } catch { setState({ error: 'Не вдалося намалювати квиток. Спробуйте ще раз.' }) }
+    } catch { setState({ error: 'Не вдалося намалювати картинку. Спробуйте ще раз.' }) }
   }
-  const name = `kvytok-${(show.title || 'teatr').toLowerCase().replace(/[^a-zа-яіїєґ0-9]+/gi, '-').slice(0, 40)}.png`
   const file = state?.blob && new File([state.blob], name, { type: 'image/png' })
   const canShare = !!(file && navigator.canShare?.({ files: [file] }))
-  const share = async () => { try { await navigator.share({ files: [file], title: show.title }) } catch {} }
+  const share = async () => { try { await navigator.share({ files: [file], title }) } catch {} }
   return (
     <>
-      <button type="button" className={`btn btn-ghost ${className}`} onClick={make} disabled={state === 'busy'}>{state === 'busy' ? 'Малюю квиток…' : 'Зберегти квиток картинкою'}</button>
+      <button type="button" className={className} onClick={make} disabled={state === 'busy'}>{state === 'busy' ? busyLabel : (children || label)}</button>
       {state?.error && <p className="ui-hint text-terra mt-2">{state.error}</p>}
       {state?.url && (
-        <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 gap-4" role="dialog" aria-label="Квиток для сторіз" onClick={() => setState(null)}>
-          <img src={state.url} alt={`Квиток на «${show.title}» для сторіз`} className="max-h-[72vh] w-auto rounded-xl shadow-2xl" onClick={(e) => e.stopPropagation()} />
+        <div className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 gap-4" role="dialog" aria-label={alt} onClick={(e) => { e.stopPropagation(); setState(null) }} onPointerDown={(e) => e.stopPropagation()}>
+          <img src={state.url} alt={alt} className="max-h-[72vh] w-auto rounded-xl shadow-2xl" onClick={(e) => e.stopPropagation()} />
           <div className="flex gap-2 flex-wrap justify-center" onClick={(e) => e.stopPropagation()}>
             {canShare && <button className="btn btn-primary" onClick={share}>Поділитися в Instagram</button>}
             <a className={`btn ${canShare ? 'btn-ghost' : 'btn-primary'}`} href={state.url} download={name}>Завантажити</a>
             <button className="btn btn-ghost" onClick={() => setState(null)}>Закрити</button>
           </div>
-          <p className="ui-hint !text-paper/80 text-center max-w-xs">Формат 9:16 для сторіз. На телефоні можна також натиснути й потримати картинку, щоб зберегти її у фото.</p>
+          <p className="ui-hint !text-[#f6e9d6]/80 text-center max-w-xs">Формат 9:16 для сторіз. На телефоні «Поділитися» відкриває Instagram одразу; також можна натиснути й потримати картинку, щоб зберегти.</p>
         </div>
       )}
     </>
   )
+}
+
+export function ShareTicket({ show, theatre, user, className = '' }) {
+  const name = `kvytok-${(show.title || 'teatr').toLowerCase().replace(/[^a-zа-яіїєґ0-9]+/gi, '-').slice(0, 40)}.png`
+  return <ShareImage draw={() => drawStory({ show, theatre, user })} name={name} title={show.title} label="Зберегти квиток картинкою" busyLabel="Малюю квиток…" className={`btn btn-ghost ${className}`} alt={`Квиток на «${show.title}» для сторіз`} />
 }

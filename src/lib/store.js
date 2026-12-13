@@ -162,6 +162,14 @@ const demo = {
     for (const p of newPhotos) db.photos.push({ id: uid(), show_id: id, user_id: db.me, kind: p.kind, url: (await compressImage(p.file, 900, .78)).dataUrl })
     persist(); return id
   },
+  /* Компаньйони прямо зі сторінки вистави, без редагування */
+  async addCompanions(showId, userIds) {
+    const mine = db.entries.find((e) => e.show_id === showId && e.user_id === db.me); if (!mine) throw new Error('Цієї вистави немає у вашому щоденнику.')
+    const sh = db.shows.find((x) => x.id === showId)
+    const past = mine.status === 'seen' || (sh?.starts_at && new Date(sh.starts_at) < new Date())
+    for (const u of userIds) if (!db.entries.some((e) => e.show_id === showId && e.user_id === u)) db.entries.push({ id: uid(), show_id: showId, user_id: u, status: past ? 'seen' : mine.status, invite_state: past ? 'accepted' : 'pending', invited_by: db.me })
+    shareSeen(showId); persist()
+  },
   async removeFromDiary(showId) {
     db.entries = db.entries.filter((e) => !(e.show_id === showId && e.user_id === db.me))
     if (!db.entries.some((e) => e.show_id === showId && e.invite_state !== 'pending')) { db.shows = db.shows.filter((s) => s.id !== showId); db.entries = db.entries.filter((e) => e.show_id !== showId) }
@@ -353,6 +361,14 @@ const remote = {
     }
     calSync({ show_ids: [id] })
     return id
+  },
+  async addCompanions(showId, userIds) {
+    const me = await meId()
+    const mine = must(await sb.from('entries').select('status').eq('show_id', showId).eq('user_id', me).single())
+    // на виставу, що вже була, база одразу ставить «accepted» (0003_companions_auto.sql)
+    const rows = userIds.map((u) => ({ show_id: showId, user_id: u, status: mine.status, invite_state: 'pending', invited_by: me }))
+    must(await sb.from('entries').upsert(rows, { onConflict: 'show_id,user_id', ignoreDuplicates: true }))
+    calSync({ show_ids: [showId] })
   },
   async removeFromDiary(showId) {
     const me = await meId()

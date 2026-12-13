@@ -8,6 +8,7 @@ import Ticket from '../components/Ticket.jsx'
 import RateCard from '../components/RateCard.jsx'
 import { TogetherHint } from '../components/Together.jsx'
 import { ShareTicket } from '../components/ShareTicket.jsx'
+import { PeoplePicker } from './ShowForm.jsx'
 import { fmtDate, fmtTime, WEEKDAYS, tiltFor, go, useReveal, googleCalUrl, showEnd } from '../lib/util.js'
 
 export default function ShowPage({ id }) {
@@ -73,6 +74,7 @@ export function ShowDetail({ item: s, owner, readOnly = false }) {
                 </ul>
               </div>
             )}
+            {!readOnly && <AddCompanion item={s} />}
             {!readOnly && pending.length > 0 && <p className="max-w-[340px] mx-auto mt-3 text-[15px] italic text-ink/60">Чекають підтвердження: {pending.map((p) => '@' + p.profile?.username).join(', ')}</p>}
             {s.url && <div className="text-center mt-5"><a className="btn btn-ghost" href={s.url} target="_blank" rel="noopener noreferrer">Сторінка на сайті театру ↗</a></div>}
           </div>
@@ -149,5 +151,41 @@ export function ShowDetail({ item: s, owner, readOnly = false }) {
         </div>
       )}
     </article>
+  )
+}
+
+/* «+ компаньйон» прямо на сторінці вистави: друзі одним дотиком або пошук за ніком */
+function AddCompanion({ item: s }) {
+  const { me, friends, reload } = useData()
+  const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState('')
+  const [done, setDone] = useState('')
+  const taken = [me.id, ...(s.people || []).map((p) => p.profile?.id)]
+  const quick = (friends?.friends || []).filter((f) => !taken.includes(f.id))
+  const past = s.entry.status === 'seen' || (s.starts_at && new Date(s.starts_at) < Date.now())
+  const add = async (p) => {
+    setBusy(p.id)
+    try { await api.addCompanions(s.id, [p.id]); await reload(); setDone(past ? `${nameOf(p)} тепер у цьому вечорі` : `${nameOf(p)} отримає запрошення`) }
+    catch (x) { setDone(x.message) }
+    setBusy('')
+  }
+  return (
+    <div className="max-w-[340px] mx-auto mt-4">
+      {!open ? (
+        <button className="btn btn-ghost w-full" onClick={() => { setOpen(true); setDone('') }}>＋ Додати компаньйона</button>
+      ) : (
+        <div className="paper clip p-4">
+          <div className="font-script text-[26px] text-terra leading-none">З ким ви {past ? 'були' : 'йдете'}?</div>
+          {quick.length > 0 && (
+            <div className="flex flex-wrap gap-2 mt-3">
+              {quick.map((f) => <button key={f.id} disabled={!!busy} onClick={() => add(f)} className="chip !pl-1 gap-1.5"><Avatar p={f} size={26} />{nameOf(f)}{busy === f.id && '…'}</button>)}
+            </div>
+          )}
+          <div className="mt-3"><PeoplePicker exclude={taken} onPick={add} label={quick.length ? 'Або знайдіть за ніком' : 'Знайдіть за ніком'} /></div>
+          {done && <p className="italic text-sage mt-2">✓ {done}</p>}
+          <button className="ui-link mt-3" onClick={() => setOpen(false)}>Готово</button>
+        </div>
+      )}
+    </div>
   )
 }
