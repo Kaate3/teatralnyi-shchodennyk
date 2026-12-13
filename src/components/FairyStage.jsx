@@ -145,22 +145,63 @@ function Valance() {
 
 /* ФОТОСЦЕНИ: власні згенеровані зображення (оксамит, атлас, зірки, вінтажний колаж).
    FairyStage тепер — фото з м'яким затемненням, щоб текст поверх читався. */
-export default function FairyStage({ className = '', img = 'stage.jpg', pos = '50% 30%', shade = 'hero', children }) {
+export default function FairyStage({ className = '', img = 'stage.jpg', pos = '50% 30%', shade = 'hero', sky = false, children }) {
   return (
     <div className={`fairy-stage photo-stage overflow-hidden ${className}`} aria-hidden={children ? undefined : 'true'}>
       <img src={art(img)} alt="" className="absolute inset-0 w-full h-full object-cover ken" style={{ objectPosition: pos }} />
       <div className={`absolute inset-0 shade-${shade}`} />
-      <div className="sparkle-layer absolute inset-0" />
+      {sky && <StarSky className="absolute inset-0" seed={11} />}
       {children}
     </div>
   )
 }
 
 /* Під шапкою внутрішніх сторінок: справжня стрічка зірок і місяців зі сцени, що тане в оксамиті */
-export function StarGarland() {
+export function StarGarland({ seed = 3 }) {
+  return <StarSky className="sky-garland" seed={seed} count={22} maxLen={60} beam={false} dust={0} />
+}
+
+/* ЗОРЯНЕ НЕБО: чіткий векторний шар поверх фото — зірки й місяці на нитках гойдаються,
+   вогники мерехтять, пилинки підіймаються в промені прожектора. Різке на будь-якому екрані. */
+export function StarSky({ seed = 7, count = 18, maxLen = 340, beam = true, dust = 26, className = '' }) {
+  const id = React.useId().replace(/:/g, '')
+  const { hangs, lights, motes } = useMemo(() => {
+    const r = rng(seed)
+    const hangs = Array.from({ length: count }, (_, i) => {
+      const x = 30 + (i + .15 + r() * .7) * (1140 / count)
+      const big = r() < .35
+      return { x, len: 30 + Math.pow(r(), 1.3) * maxLen, size: big ? 15 + r() * 9 : 7 + r() * 6, moon: r() < .16, twin: r() < .4, delay: -r() * 7, dur: 5 + r() * 4, tw: -r() * 3 }
+    })
+    const lights = Array.from({ length: 46 }, () => ({ x: r() * 1200, y: r() * 560, r: .6 + r() * 1.6, delay: -r() * 4, dur: 1.8 + r() * 3 }))
+    const motes = Array.from({ length: dust }, () => ({ left: 30 + r() * 40, top: 40 + r() * 55, s: 1 + r() * 2.5, delay: -r() * 9, dur: 7 + r() * 7, dx: (r() - .5) * 80 }))
+    return { hangs, lights, motes }
+  }, [seed, count, maxLen, dust])
+  const moon = (s) => `M${s * .3} ${-s * 1.2} A ${s * 1.2} ${s * 1.2} 0 1 0 ${s * .3} ${s * 1.2} A ${s * 1.6} ${s * 1.6} 0 0 1 ${s * .3} ${-s * 1.2} Z`
   return (
-    <div className="garland photo-garland" aria-hidden="true">
-      <img src={art('stage.jpg')} alt="" />
+    <div className={`star-sky pointer-events-none ${className}`} aria-hidden="true">
+      {beam && <div className="sky-beam" />}
+      <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMin slice" className="absolute inset-0 w-full h-full">
+        <defs>
+          <linearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff6d2" /><stop offset=".4" stopColor="#f4cf5e" /><stop offset=".75" stopColor="#d49a2a" /><stop offset="1" stopColor="#9c6512" /></linearGradient>
+          <filter id={`f${id}`} x="-1.5" y="-1.5" width="4" height="4"><feGaussianBlur stdDeviation="4" result="b" /><feColorMatrix in="b" type="matrix" values="1 0 0 0 .2  0 1 0 0 .12  0 0 1 0 0  0 0 0 .9 0" result="c" /><feMerge><feMergeNode in="c" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          <filter id={`l${id}`} x="-3" y="-3" width="7" height="7"><feGaussianBlur stdDeviation="2.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+        </defs>
+        <g filter={`url(#l${id})`}>
+          {lights.map((l, i) => <circle key={i} cx={l.x} cy={l.y} r={l.r} fill="#fff1c9" className="fs-twinkle" style={{ animationDelay: `${l.delay}s`, animationDuration: `${l.dur}s` }} />)}
+        </g>
+        {hangs.map((h, i) => (
+          <g key={i} className="fs-hang" style={{ transformOrigin: `${h.x}px 0px`, animationDelay: `${h.delay}s`, animationDuration: `${h.dur}s` }}>
+            <line x1={h.x} y1="0" x2={h.x} y2={h.len} stroke="#f1dc9f" strokeOpacity=".5" strokeWidth=".8" />
+            {h.twin && <path d={starD(h.size * .45)} transform={`translate(${h.x} ${h.len * .55})`} fill={`url(#g${id})`} filter={`url(#f${id})`} />}
+            <g transform={`translate(${h.x} ${h.len + h.size})`}>
+              <g className="sky-glint" style={{ animationDelay: `${h.tw}s` }} filter={`url(#f${id})`}>
+                {h.moon ? <path d={moon(h.size * .9)} fill={`url(#g${id})`} /> : <path d={starD(h.size)} fill={`url(#g${id})`} stroke="#fff3c8" strokeOpacity=".6" strokeWidth=".6" />}
+              </g>
+            </g>
+          </g>
+        ))}
+      </svg>
+      {motes.map((m, i) => <i key={i} className="sky-mote" style={{ left: `${m.left}%`, top: `${m.top}%`, width: m.s, height: m.s, animationDelay: `${m.delay}s`, animationDuration: `${m.dur}s`, '--dx': `${m.dx}px` }} />)}
     </div>
   )
 }

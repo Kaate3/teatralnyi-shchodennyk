@@ -34,18 +34,29 @@ export default function Home() {
 }
 
 function Hero() {
-  const { me } = useData()
+  const { me, items } = useData()
   const y = new Date().getFullYear()
+  const next = items.filter((i) => i.entry.status === 'planned' && i.starts_at && new Date(i.starts_at) > Date.now()).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at))[0]
   return (
     <section className="relative -mt-[72px]">
-      <div className="relative h-[min(92vh,860px)] min-h-[560px] overflow-hidden">
-        <FairyStage className="absolute inset-0 w-full h-full" pos="50% 40%" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,26,25,.35)_0%,rgba(12,26,25,0)_30%,rgba(12,26,25,.2)_55%,#0c1a19_100%)]" />
-        <div className="absolute inset-x-0 bottom-0 max-w-6xl mx-auto px-5 sm:px-8 pb-12 sm:pb-16">
-          <div className="eyebrow">Сезон {y} · @{me.username}</div>
-          <h1 className="ed-title text-[clamp(44px,8.5vw,112px)] mt-4 max-w-[12ch] [text-shadow:0_2px_30px_rgba(0,0,0,.45)]">Театральний <i>щоденник</i></h1>
-          <p className="mt-5 max-w-md text-[17px] leading-relaxed text-[#efe6d8]/80">Кожен вечір у залі — з квитком, оцінкою, людьми поруч і думками після завіси.</p>
-          <div className="flex gap-3 mt-8 flex-wrap"><a href="#add" className="btn btn-primary">Додати виставу</a><a href="#afisha" className="btn btn-ghost">Що йде в театрах</a></div>
+      <div className="relative h-[min(94vh,880px)] min-h-[600px] overflow-hidden">
+        <FairyStage className="absolute inset-0 w-full h-full hero-photo" pos="50% 40%" sky />
+        <div className="absolute inset-0 z-[1] bg-[linear-gradient(180deg,rgba(12,26,25,.3)_0%,rgba(12,26,25,0)_30%,rgba(12,26,25,.15)_60%,#0c1a19_100%)]" />
+        <div className="absolute inset-0 z-[2] max-w-6xl mx-auto px-5 sm:px-8 pb-12 sm:pb-16 flex items-end lg:items-center justify-between gap-10">
+          <div className="lg:pt-24">
+            <div className="eyebrow">Сезон {y} · @{me.username}</div>
+            <h1 className="ed-title text-[clamp(44px,8vw,108px)] mt-4 max-w-[12ch] [text-shadow:0_2px_30px_rgba(0,0,0,.55)]">Театральний <i>щоденник</i></h1>
+            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-[#efe6d8]/85">Кожен вечір у залі — з квитком, оцінкою, людьми поруч і думками після завіси.</p>
+            <div className="flex gap-3 mt-8 flex-wrap"><a href="#add" className="btn btn-primary">Додати виставу</a><a href="#afisha" className="btn btn-ghost">Що йде в театрах</a></div>
+          </div>
+          <div className="hidden lg:block relative mr-6 mt-24 shrink-0">
+            <div className="hero-arch"><div className="hero-thread" /><img src={art('pierrot.jpg')} alt="" style={{ objectPosition: '50% 28%' }} /></div>
+            <a href={next ? `#show-${next.id}` : '#add'} className="hero-ticket">
+              {next ? 'наступна вистава' : 'вхідний квиток'}
+              <b>{next ? next.title : 'Перший вечір'}</b>
+              {next ? fmtShort(next.starts_at) : 'додайте виставу'}
+            </a>
+          </div>
         </div>
       </div>
     </section>
