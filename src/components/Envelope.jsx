@@ -21,17 +21,17 @@ export default function Envelope({ state = 'closed', seal = 'T', children, face,
       {/* передня кишеня */}
       <svg viewBox="0 0 140 100" preserveAspectRatio="none" className="lux-pocket" aria-hidden="true">
         <defs>
-          <linearGradient id={`s${uid}`} x1="0" x2="1"><stop offset="0" stopColor="#eadfc6" /><stop offset="1" stopColor="#f4ecda" /></linearGradient>
-          <linearGradient id={`r${uid}`} x1="1" x2="0"><stop offset="0" stopColor="#e6dabf" /><stop offset="1" stopColor="#f2e9d5" /></linearGradient>
-          <linearGradient id={`b${uid}`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#f8f1e1" /><stop offset="1" stopColor="#ece2cb" /></linearGradient>
+          <linearGradient id={`s${uid}`} x1="0" x2="1"><stop offset="0" style={{ stopColor: 'var(--env-1, #eadfc6)' }} /><stop offset="1" style={{ stopColor: 'var(--env-2, #f4ecda)' }} /></linearGradient>
+          <linearGradient id={`r${uid}`} x1="1" x2="0"><stop offset="0" style={{ stopColor: 'var(--env-3, #e6dabf)' }} /><stop offset="1" style={{ stopColor: 'var(--env-4, #f2e9d5)' }} /></linearGradient>
+          <linearGradient id={`b${uid}`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" style={{ stopColor: 'var(--env-5, #f8f1e1)' }} /><stop offset="1" style={{ stopColor: 'var(--env-6, #ece2cb)' }} /></linearGradient>
           <filter id={`f${uid}`} x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="-.6" stdDeviation=".9" floodColor="#4a3a1c" floodOpacity=".28" /></filter>
         </defs>
         <path d="M0 0 L66 52 Q70 55 74 52 L140 0 V100 H0Z" fill={`url(#s${uid})`} />
         <path d="M140 0 L74 52 Q70 55 66 52 L140 100Z" fill={`url(#r${uid})`} />
         <path d="M0 100 L64 49 Q70 45 76 49 L140 100Z" fill={`url(#b${uid})`} filter={`url(#f${uid})`} />
-        <path d="M2.5 97.5 L64.6 50.6 Q70 46.8 75.4 50.6 L137.5 97.5" fill="none" stroke="#C9A24A" strokeWidth=".45" opacity=".85" />
-        <rect x="1.6" y="1.6" width="136.8" height="96.8" fill="none" stroke="#C9A24A" strokeWidth=".5" opacity=".75" />
-        <rect x="3" y="3" width="134" height="94" fill="none" stroke="#C9A24A" strokeWidth=".25" opacity=".55" />
+        <path d="M2.5 97.5 L64.6 50.6 Q70 46.8 75.4 50.6 L137.5 97.5" fill="none" style={{ stroke: 'var(--env-line, #C9A24A)' }} strokeWidth=".45" opacity=".85" />
+        <rect x="1.6" y="1.6" width="136.8" height="96.8" fill="none" style={{ stroke: 'var(--env-line, #C9A24A)' }} strokeWidth=".5" opacity=".75" />
+        <rect x="3" y="3" width="134" height="94" fill="none" style={{ stroke: 'var(--env-line, #C9A24A)' }} strokeWidth=".25" opacity=".55" />
       </svg>
 
       {/* напис на кишені (адресат, марка) */}
@@ -41,11 +41,11 @@ export default function Envelope({ state = 'closed', seal = 'T', children, face,
       <div className="lux-flap">
         <svg viewBox="0 0 140 62" preserveAspectRatio="none" className="lux-flap-front" aria-hidden="true">
           <defs>
-            <linearGradient id={`fl${uid}`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#efe5cf" /><stop offset="1" stopColor="#f9f3e5" /></linearGradient>
+            <linearGradient id={`fl${uid}`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" style={{ stopColor: 'var(--env-7, #efe5cf)' }} /><stop offset="1" style={{ stopColor: 'var(--env-8, #f9f3e5)' }} /></linearGradient>
             <filter id={`ff${uid}`} x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="1.1" stdDeviation="1.1" floodColor="#3a2a10" floodOpacity=".33" /></filter>
           </defs>
           <path d="M0 0 H140 L76 55 Q70 60 64 55Z" fill={`url(#fl${uid})`} filter={`url(#ff${uid})`} />
-          <path d="M3.5 1.8 H136.5 L75 54 Q70 57.6 65 54Z" fill="none" stroke="#C9A24A" strokeWidth=".5" opacity=".8" />
+          <path d="M3.5 1.8 H136.5 L75 54 Q70 57.6 65 54Z" fill="none" style={{ stroke: 'var(--env-line, #C9A24A)' }} strokeWidth=".5" opacity=".8" />
         </svg>
         <div className="lux-flap-back"><div className="lux-liner" /></div>
       </div>

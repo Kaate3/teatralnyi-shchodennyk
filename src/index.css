@@ -576,3 +576,131 @@ main > .photo-garland + * { padding-top: 70px; }
 @keyframes rcTw { 0%, 100% { opacity: .15; transform: scale(.6) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
 .rc-progress { width: 0; animation: rcProg linear forwards; } @keyframes rcProg { to { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .rc-bg, .rc-hang.rc-in, .rc-spot, .rc-sparks span { animation: none !important; } .rc-in, .rc-pile { animation-duration: .01s !important; } .rc-drape { display: none; } }
+
+/* ═════════════════════════ РЕДАКЦІЙНИЙ СТИЛЬ ═════════════════════════
+   Сучасний журнал про театр: одна антиква (Playfair Display) з курсивом-акцентом,
+   Manrope для тексту й інтерфейсу, тонкі лінії, багато повітря, жодних рукописних
+   шрифтів, фольги, світіння й мережива. Фото-сцени лишаються настроєм. */
+:root {
+  --c-ink: 239 230 216; --c-velvet: 239 230 216; --c-terra: 232 180 184; --c-sage: 168 196 186; --c-sage-d: 201 169 106;
+  --c-gold: 201 169 106; --c-gold-l: 226 202 150; --c-paper: 12 26 25; --c-paper-l: 18 36 35; --c-paper-d: 8 18 18;
+  --paper: #0c1a19; --ink: #efe6d8; --hair: rgba(239,230,216,.14); --blush: #e8b4b8;
+}
+body {
+  font-family: Manrope, system-ui, sans-serif; font-size: 16px; line-height: 1.6; font-weight: 400; letter-spacing: -.005em;
+  background: #0c1a19 radial-gradient(1200px 600px at 50% -200px, rgba(201,169,106,.07), transparent 70%) no-repeat !important;
+  background-attachment: scroll !important;
+}
+.italic { font-style: italic; }
+p.italic, .italic.text-ink\/70, .italic.text-ink\/75, .italic.text-ink\/60 { font-family: "Playfair Display", serif; }
+
+/* шрифти: рукопис → курсив антикви, без нахилів і світіння */
+.font-script { font-family: "Playfair Display", Georgia, serif !important; font-style: italic; font-weight: 400; transform: none !important; text-shadow: none !important; letter-spacing: -.01em; }
+.font-script.text-terra, .font-script.text-rose { color: var(--blush) !important; }
+.font-display { font-family: "Playfair Display", Georgia, serif; font-weight: 400; letter-spacing: -.015em; }
+.font-display.uppercase { text-transform: none; }
+.font-old { font-family: "Playfair Display", Georgia, serif; }
+.font-old.uppercase { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.smallcaps { font-family: Manrope, sans-serif !important; font-size: 11.5px !important; font-weight: 600; letter-spacing: .16em !important; text-transform: uppercase; }
+.foil-title, .fairy-title, .foil { background: none !important; color: #efe6d8 !important; -webkit-text-fill-color: currentColor !important; filter: none !important; animation: none !important; text-shadow: none; }
+.fairy-title { text-shadow: 0 2px 30px rgba(0,0,0,.5) !important; }
+.dropcap::first-letter { font-family: "Playfair Display", serif; color: var(--blush); }
+.just { text-align: left; }
+
+/* заголовок розділу: рядок-«надзаголовок» + антиква з курсивом */
+.eyebrow { font: 600 11.5px/1.2 Manrope, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: rgba(201,169,106,.95); }
+.ed-title { font-family: "Playfair Display", Georgia, serif; font-weight: 400; line-height: 1.04; letter-spacing: -.02em; color: #efe6d8; }
+.ed-title i, .ed-title em { font-style: italic; color: var(--blush); }
+.hair { height: 1px; background: var(--hair); }
+
+/* панелі: тонка лінія, без скла, світіння й подвійних рамок */
+.paper { background: rgba(255,255,255,.025) !important; background-image: none !important; }
+.paper.clip { border-radius: 6px; border: 1px solid var(--hair); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.corners::before, .corners::after { display: none !important; }
+.glass { background: rgba(12,26,25,.78) !important; border: 1px solid var(--hair) !important; box-shadow: none !important; -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+
+/* кнопки: прямокутні, з тонкою лінією, напис капітеллю */
+.btn { border-radius: 2px !important; min-height: 46px; padding: 10px 22px; font: 600 12.5px/1 Manrope, sans-serif !important; letter-spacing: .14em !important; text-transform: uppercase; box-shadow: none !important; transition: background .25s, color .25s, border-color .25s; }
+.btn-primary { background: #efe6d8 !important; color: #0c1a19 !important; border: 1px solid #efe6d8 !important; }
+.btn-primary:hover { background: var(--blush) !important; border-color: var(--blush) !important; }
+.btn-ghost, .btn-rose { background: transparent !important; color: #efe6d8 !important; border: 1px solid rgba(239,230,216,.4) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.btn-ghost:hover, .btn-rose:hover { border-color: #efe6d8 !important; background: rgba(239,230,216,.06) !important; }
+.chip { border-radius: 2px !important; background: transparent !important; color: rgba(239,230,216,.8) !important; border: 1px solid var(--hair) !important; font: 500 13px/1.2 Manrope, sans-serif; }
+.chip.on { background: #efe6d8 !important; color: #0c1a19 !important; border-color: #efe6d8 !important; }
+.field { border-radius: 2px !important; background: transparent !important; border: 0 !important; border-bottom: 1px solid rgba(239,230,216,.3) !important; padding-left: 2px !important; font-family: Manrope, sans-serif !important; font-size: 16px !important; }
+.field:focus { box-shadow: none !important; border-bottom-color: var(--blush) !important; }
+textarea.field { border: 1px solid rgba(239,230,216,.3) !important; padding: 10px 12px !important; }
+.ui-label { color: rgba(201,169,106,.95) !important; letter-spacing: .18em; }
+.ui-hint { color: rgba(239,230,216,.55) !important; }
+.ui-link { color: rgba(239,230,216,.8) !important; }
+.nav-pill { border-radius: 2px !important; font-size: 12px !important; letter-spacing: .14em; text-transform: uppercase; }
+.nav-pill.on { background: transparent !important; color: #efe6d8 !important; box-shadow: inset 0 -1px 0 var(--blush) !important; }
+
+/* рамки картин: тонка паспарту-лінія замість масивного золота */
+.gold-frame { padding: 0 !important; background: none !important; box-shadow: 0 30px 60px -30px rgba(0,0,0,.9) !important; border-radius: 2px; }
+.gold-frame > .inner { box-shadow: none !important; border-radius: 2px; overflow: hidden; }
+.gold-oval > .inner { border-radius: 50% !important; }
+.tilt, [class*="rotate-["] { --tw-rotate: 0deg !important; }
+
+/* прибрати старі декорації */
+.photo-garland, .garland { display: none !important; }
+main > .photo-garland + * { padding-top: 0 !important; }
+.sparkle-layer { display: none; }
+.vitrine { border-radius: 4px; box-shadow: none; }
+.vitrine::after { display: none; }
+
+/* вітрини-обкладинки на головній */
+.cover-card { display: block; }
+.cover-card .img { position: relative; aspect-ratio: 4/5; overflow: hidden; border-radius: 3px; background: #12201f; }
+.cover-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+@media (hover:hover) { .cover-card:hover img { transform: scale(1.05); } .cover-card:hover .ed-title { color: var(--blush); } }
+
+/* вибір образу */
+.av-opt { position: relative; aspect-ratio: 1; border-radius: 50%; overflow: visible; }
+.av-opt img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 1px var(--hair); transition: box-shadow .2s, transform .2s; }
+.av-opt span { position: absolute; left: 0; right: 0; bottom: -22px; text-align: center; font: 500 12px Manrope, sans-serif; color: rgba(239,230,216,.75); }
+.av-opt.on img { box-shadow: 0 0 0 2px #0c1a19, 0 0 0 4px var(--blush); }
+.av-opt:hover img { transform: scale(1.04); }
+.av-opt + .av-opt, .av-opt { margin-bottom: 22px; }
+.av-edit { position: relative; border-radius: 50%; overflow: hidden; flex-shrink: 0; box-shadow: 0 0 0 1px var(--hair); }
+.av-edit img { width: 100%; height: 100%; object-fit: cover; }
+.av-edit span { position: absolute; inset: auto 0 0; padding: 6px 0 10px; background: linear-gradient(transparent, rgba(0,0,0,.7)); font: 600 10.5px Manrope, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #efe6d8; opacity: 0; transition: opacity .2s; }
+.av-edit:hover span, .av-edit:focus-visible span { opacity: 1; }
+@media (hover:none) { .av-edit span { opacity: 1; } }
+.sheet { background: #12201f; border: 1px solid var(--hair); border-radius: 6px; box-shadow: 0 40px 80px -20px rgba(0,0,0,.8); }
+
+/* наступна вистава — сучасна картка замість конверта */
+.next-card { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--hair); border-radius: 4px; overflow: hidden; background: rgba(255,255,255,.02); }
+@media (min-width: 720px) { .next-card { grid-template-columns: 5fr 7fr; } }
+.next-card .poster { position: relative; aspect-ratio: 4/5; background: #12201f; }
+@media (min-width: 720px) { .next-card .poster { aspect-ratio: auto; min-height: 460px; } }
+.count-row { display: flex; gap: 28px; }
+.count-row b { display: block; font: 400 clamp(44px, 7vw, 64px)/1 "Playfair Display", serif; font-variant-numeric: lining-nums tabular-nums; color: #efe6d8; }
+.count-row span { font: 600 10.5px Manrope, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: rgba(239,230,216,.55); }
+
+/* конверт, оновлений: матовий рожевий папір, тонка лінія, оксамитова підкладка, сургуч із вензелем */
+.env-modern { --env-1: #e7bcbb; --env-2: #efcac8; --env-3: #e2b5b4; --env-4: #ecc5c3; --env-5: #f3d4d1; --env-6: #e8bebc; --env-7: #eac2c0; --env-8: #f4d8d5; --env-line: rgba(110,30,45,.28); }
+.env-modern .lux-back { background: #e0b2b1; box-shadow: 0 40px 70px -30px rgba(0,0,0,.85), 0 2px 4px rgba(0,0,0,.2); }
+.env-modern .lux-liner { background:
+  repeating-linear-gradient(90deg, rgba(0,0,0,.22) 0, rgba(120,190,175,.10) 9px, rgba(0,0,0,.22) 18px),
+  radial-gradient(120% 90% at 50% 0%, #1f4a46, #0b2221); }
+.env-modern .lux-pocket rect { display: none; }
+.env-face { position: absolute; left: 0; right: 0; top: 64%; text-align: center; color: #5a1f2c; }
+.env-face .to { font: 600 9.5px Manrope, sans-serif; letter-spacing: .26em; text-transform: uppercase; opacity: .7; }
+.env-face .name { font: italic 400 clamp(22px, 5.6cqi, 32px)/1.1 "Playfair Display", serif; margin-top: 2px; }
+.env-hint { font: 600 11px Manrope, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: rgba(239,230,216,.75); }
+.next-card { overflow: visible; }
+.next-card .env-stage { overflow: hidden; }
+@media (min-width: 720px) { .next-card .env-stage { min-height: 560px; } }
+.next-card .poster.env-stage { aspect-ratio: auto; min-height: 520px; }
+.env-stage .ticket-env { --lift: translateY(-112%); --out: translateY(8%) rotate(-3deg) scale(1.04); }
+header .glass { border-radius: 6px !important; }
+nav.glass { border-radius: 10px !important; }
+.tab-item { text-transform: uppercase; letter-spacing: .1em; font-size: 9.5px; }
+.rc-arch { width: min(52vw, 230px); aspect-ratio: 3/4; border-radius: 999px 999px 4px 4px; overflow: hidden; margin: 0 auto; box-shadow: 0 0 0 1px rgba(233,207,142,.7), 0 0 0 8px rgba(12,26,25,.6), 0 0 0 9px rgba(233,207,142,.35), 0 40px 60px -20px rgba(0,0,0,.9); }
+.rc-arch img { width: 100%; height: 100%; object-fit: cover; }
+.rc-glyph { font: 400 clamp(90px, 30vw, 140px)/1 "Playfair Display", serif; color: #e9cf8e; text-shadow: 0 0 40px rgba(233,207,142,.45); }
+/* табличка під постером: тонкий підпис замість латуні */
+.plaque { background: none !important; color: #efe6d8 !important; box-shadow: none !important; border: 0 !important; border-top: 1px solid var(--hair) !important; border-radius: 0 !important; text-shadow: none !important; }
+.plaque::before, .plaque::after { display: none !important; }
+.plaque * { color: inherit; }

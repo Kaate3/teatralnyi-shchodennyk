@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useData } from '../App.jsx'
 import { api } from '../lib/store.js'
-import { Heading, Lace, Rule, Frame, Poster, EmptyStage, Fragment } from '../components/Ornaments.jsx'
+import { Heading, Rule, Frame, Poster, EmptyStage, sceneFor } from '../components/Ornaments.jsx'
 import { Ratings, Avatar, nameOf } from '../components/ShowBits.jsx'
 import MonthCounter from '../components/MonthCounter.jsx'
-import Envelope, { Stamp } from '../components/Envelope.jsx'
+import Envelope from '../components/Envelope.jsx'
 import Ticket from '../components/Ticket.jsx'
 import RateCard from '../components/RateCard.jsx'
 import Together from '../components/Together.jsx'
@@ -35,38 +35,40 @@ export default function Home() {
 
 function Hero() {
   const { me } = useData()
+  const y = new Date().getFullYear()
   return (
-    <section className="relative">
-      <div className="relative h-[min(94vh,880px)] min-h-[520px] overflow-hidden -mt-[72px]">
-        <FairyStage className="absolute inset-0 w-full h-full" pos="50% 38%" />
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-5 text-[#fff4e2] pt-[18vh]">
-          <div className="font-script text-rose text-[clamp(34px,9vw,50px)] leading-none [text-shadow:0_2px_14px_rgba(0,0,0,.45)]" style={{ transform: 'rotate(-4deg)' }}>Ласкаво просимо до</div>
-          <h1 className="font-display leading-[.95] text-[clamp(44px,12vw,108px)] mt-2 fairy-title">Театрального<br />щоденника</h1>
-          <div className="ui-label !text-[#f4dca0] !tracking-[.24em] mt-5 [text-shadow:0_1px_8px_rgba(0,0,0,.8)]">@{me.username} · сезон {new Date().getFullYear()}</div>
-          <div className="flex gap-3 mt-7 flex-wrap justify-center"><a href="#add" className="btn btn-primary">Додати виставу</a><a href="#afisha" className="btn btn-ghost">Що йде в театрах</a></div>
+    <section className="relative -mt-[72px]">
+      <div className="relative h-[min(92vh,860px)] min-h-[560px] overflow-hidden">
+        <FairyStage className="absolute inset-0 w-full h-full" pos="50% 40%" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,26,25,.35)_0%,rgba(12,26,25,0)_30%,rgba(12,26,25,.2)_55%,#0c1a19_100%)]" />
+        <div className="absolute inset-x-0 bottom-0 max-w-6xl mx-auto px-5 sm:px-8 pb-12 sm:pb-16">
+          <div className="eyebrow">Сезон {y} · @{me.username}</div>
+          <h1 className="ed-title text-[clamp(44px,8.5vw,112px)] mt-4 max-w-[12ch] [text-shadow:0_2px_30px_rgba(0,0,0,.45)]">Театральний <i>щоденник</i></h1>
+          <p className="mt-5 max-w-md text-[17px] leading-relaxed text-[#efe6d8]/80">Кожен вечір у залі — з квитком, оцінкою, людьми поруч і думками після завіси.</p>
+          <div className="flex gap-3 mt-8 flex-wrap"><a href="#add" className="btn btn-primary">Додати виставу</a><a href="#afisha" className="btn btn-ghost">Що йде в театрах</a></div>
         </div>
-        <div className="absolute inset-x-0 bottom-[-2px]"><Lace /></div>
       </div>
     </section>
   )
 }
 
-/* Програмка вечора: три великі картки-вітрини з кольоровими ярликами, як у журналі */
+/* Три журнальні обкладинки: картинка, рубрика, заголовок */
 const TRIO = [
-  { href: '#shows', img: 'pierrot.jpg', pos: '50% 30%', tag: 'Мій репертуар', color: '#f2b8c0', text: 'Усі вистави, квитки й оцінки' },
-  { href: '#afisha', img: 'forest.jpg', pos: '50% 30%', tag: 'Афіша спільноти', color: '#f0d696', text: 'Що йде в театрах найближчим часом' },
-  { href: `#recap-${new Date().getFullYear()}`, img: 'moon.jpg', pos: '50% 40%', tag: 'Підсумок року', color: '#9ecdbe', text: 'Ваш сезон у вигляді сторіз' },
+  { href: '#shows', img: 'pierrot.jpg', pos: '50% 30%', tag: 'Рубрика I', title: <>Мій <i>репертуар</i></>, text: 'Усі вистави, квитки й оцінки' },
+  { href: '#afisha', img: 'forest.jpg', pos: '50% 30%', tag: 'Рубрика II', title: <>Афіша <i>спільноти</i></>, text: 'Що йде найближчими вечорами' },
+  { href: `#recap-${new Date().getFullYear()}`, img: 'moon.jpg', pos: '50% 40%', tag: 'Рубрика III', title: <>Підсумок <i>року</i></>, text: 'Ваш сезон у вигляді сторіз' },
 ]
 function Programme() {
   const ref = useReveal()
   return (
-    <section ref={ref} className="reveal px-4 pt-10 max-w-5xl mx-auto">
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+    <section ref={ref} className="reveal max-w-6xl mx-auto px-5 sm:px-8 pt-16">
+      <div className="flex gap-5 sm:grid sm:grid-cols-3 sm:gap-8 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-5 px-5 sm:mx-0 sm:px-0">
         {TRIO.map((t) => (
-          <a key={t.href} href={t.href} className="vitrine group">
-            <img src={art(t.img)} alt="" loading="lazy" style={{ objectPosition: t.pos }} />
-            <span className="vitrine-tag" style={{ background: t.color }}>{t.tag}</span>
-            <span className="vitrine-text hidden sm:block">{t.text}</span>
+          <a key={t.href} href={t.href} className="cover-card snap-start shrink-0 w-[72vw] sm:w-auto">
+            <div className="img"><img src={art(t.img)} alt="" loading="lazy" style={{ objectPosition: t.pos }} /></div>
+            <div className="eyebrow mt-4">{t.tag}</div>
+            <div className="ed-title text-[28px] mt-1.5 transition-colors">{t.title}</div>
+            <p className="text-[14.5px] text-[#efe6d8]/60 mt-1">{t.text}</p>
           </a>
         ))}
       </div>
@@ -80,10 +82,11 @@ function RatePrompt({ now }) {
   const list = useMemo(() => items.filter((s) => needsRating(s, now)).sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at)), [items, now])
   if (!list.length) return null
   return (
-    <section className="px-5 pt-8 max-w-2xl mx-auto">
-      <div className="font-script text-terra text-[36px] leading-none text-center" style={{ transform: 'rotate(-3deg)' }}>Як пройшла вистава?</div>
-      <p className="ui-hint text-center mt-1">Засвітіть зірки, поки враження свіжі</p>
-      <div className="mt-4 space-y-3">{list.map((s) => <RateCard key={s.entry.id} item={s} compact />)}</div>
+    <section className="px-5 sm:px-8 pt-16 max-w-6xl mx-auto">
+      <div className="eyebrow">Після завіси</div>
+      <h2 className="ed-title text-[clamp(30px,5vw,46px)] mt-2">Як пройшла вистава?</h2>
+      <p className="text-[#efe6d8]/60 mt-2 max-w-xl">Засвітіть зірки, поки враження свіжі</p>
+      <div className="mt-6 grid md:grid-cols-2 gap-4">{list.map((s) => <RateCard key={s.entry.id} item={s} compact />)}</div>
     </section>
   )
 }
@@ -97,10 +100,11 @@ function AfishaTeaser() {
   const show = list.filter((c) => c.next_at && !items.some((i) => norm(i.title) === norm(c.title) && (i.theatre_id || '') === (c.theatre_id || ''))).slice(0, 3)
   if (!show.length) return null
   return (
-    <section className="px-5 pt-8 max-w-2xl mx-auto">
-      <div className="font-script text-terra text-[36px] leading-none text-center" style={{ transform: 'rotate(-3deg)' }}>Що йде в театрах</div>
-      <p className="ui-hint text-center mt-1">З афіші спільноти: оберіть дату, і вистава вже у вашому щоденнику</p>
-      <ul className="mt-4 space-y-3">{show.map((c) => <CatalogCard key={c.title + c.theatre_id} c={c} />)}</ul>
+    <section className="px-5 sm:px-8 pt-16 max-w-6xl mx-auto">
+      <div className="eyebrow">Афіша спільноти</div>
+      <h2 className="ed-title text-[clamp(30px,5vw,46px)] mt-2">Що йде в театрах</h2>
+      <p className="text-[#efe6d8]/60 mt-2 max-w-xl">З афіші спільноти: оберіть дату, і вистава вже у вашому щоденнику</p>
+      <ul className="mt-6 grid md:grid-cols-2 gap-4">{show.map((c) => <CatalogCard key={c.title + c.theatre_id} c={c} />)}</ul>
       <div className="text-center mt-3"><a href="#afisha" className="ui-link">Уся афіша →</a></div>
     </section>
   )
@@ -111,9 +115,10 @@ function Invitations() {
   const [busy, setBusy] = useState('')
   const answer = async (it, ok) => { setBusy(it.entry.id); await api.respondInvite(it.entry.id, ok); await reload(); setBusy('') }
   return (
-    <section className="px-5 pt-8 max-w-2xl mx-auto">
-      <div className="font-script text-terra text-[36px] leading-none text-center" style={{ transform: 'rotate(-3deg)' }}>Вас запрошують</div>
-      <ul className="mt-4 space-y-3">
+    <section className="px-5 sm:px-8 pt-16 max-w-6xl mx-auto">
+      <div className="eyebrow">Запрошення</div>
+      <h2 className="ed-title text-[clamp(30px,5vw,46px)] mt-2">Вас запрошують</h2>
+      <ul className="mt-6 grid md:grid-cols-2 gap-4">
         {invitations.map((it) => (
           <li key={it.entry.id} className="paper clip p-4 flex gap-3 items-start">
             <Avatar p={it.inviter} size={44} />
@@ -176,65 +181,64 @@ function Season() {
 }
 
 function NextShow({ show, now }) {
+  const ref = useReveal()
+  const { thMap, me } = useData()
   const [env, setEnv] = useState('closed') // closed → open → out → back → closed
   const timer = useRef(0)
   useEffect(() => () => clearTimeout(timer.current), [])
+  if (!show) return (
+    <section ref={ref} className="reveal max-w-6xl mx-auto px-5 sm:px-8 py-16">
+      <div className="eyebrow">Наступна вистава</div>
+      <h2 className="ed-title text-[clamp(32px,6vw,52px)] mt-3">Поки <i>без планів</i></h2>
+      <p className="mt-3 text-[#efe6d8]/65 max-w-md">Додайте виставу зі статусом «Заплановано», і тут з’явиться ваш квиток і відлік до вечора.</p>
+      <a href="#add" className="btn btn-primary mt-6">Запланувати вечір</a>
+    </section>
+  )
+  const ms = Math.max(0, new Date(show.starts_at) - now)
   const toggle = () => {
     clearTimeout(timer.current)
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     if (env === 'closed') { setEnv('open'); timer.current = setTimeout(() => setEnv('out'), reduce ? 0 : 2100) }
     else if (env === 'out') { setEnv('back'); timer.current = setTimeout(() => setEnv('closed'), reduce ? 0 : 800) }
   }
-  const ref = useReveal()
-  const { thMap, me } = useData()
-  const ms = show ? Math.max(0, new Date(show.starts_at) - now) : 0
   const days = Math.floor(ms / 864e5), hours = Math.floor((ms % 864e5) / 36e5), mins = Math.floor((ms % 36e5) / 6e4)
-  const th = show && thMap[show.theatre_id]
+  const th = thMap[show.theatre_id]
+  const [img, pos] = sceneFor(show.title)
   return (
-    <section className="relative overflow-hidden">
-      <Lace />
-      <div className="relative satin-bg" style={{ "--satin": `url(${art("satin.jpg")})` }}>
-        <div ref={ref} className="reveal px-5 pt-12 pb-20 max-w-4xl mx-auto text-center">
-          <div className="smallcaps text-[15px] tracking-[.22em] text-ink/70">наступна вистава</div>
-          {!show ? (
-            <EmptyStage title="Поки без планів" text="Додайте виставу зі статусом «Заплановано», і тут з’явиться конверт із квитком." action={<a href="#add" className="btn btn-primary">Запланувати вечір</a>} />
-          ) : (
-            <>
-              <h2 className="font-display text-velvet text-[clamp(40px,11vw,76px)] leading-[.98] mt-2 [text-wrap:balance]">{show.title}</h2>
-              <div className="grid grid-cols-2 gap-6 mt-8 max-w-xl mx-auto">
-                <div><div className="font-script text-terra text-[44px] leading-none">Коли</div><div className="text-[20px] mt-1">{fmtDate(show.starts_at)}</div><div className="italic text-ink/70">{WEEKDAYS[new Date(show.starts_at).getDay()]}, о {fmtTime(show.starts_at)}</div></div>
-                <div><div className="font-script text-terra text-[44px] leading-none">Де</div><div className="text-[20px] mt-1">{th?.name || 'театр не вказано'}</div><div className="italic text-ink/70">{show.stage || th?.address || ''}</div></div>
-              </div>
-              <div className="countdown mt-9" aria-label="До початку">
-                <div><div className="num">{days}</div><div className="lab">{plural(days, 'день', 'дні', 'днів')}</div></div>
-                <div><div className="num">{hours}</div><div className="lab">{plural(hours, 'година', 'години', 'годин')}</div></div>
-                <div><div className="num">{mins}</div><div className="lab">{plural(mins, 'хвилина', 'хвилини', 'хвилин')}</div></div>
-              </div>
-              <div className="max-w-[390px] mx-auto">
-                <div className="relative" style={{ paddingTop: '46%' }}>
-                  <div className={`absolute inset-x-0 bottom-[6%] font-script text-terra text-[34px] leading-none transition-opacity duration-500 ${env === 'closed' ? 'opacity-100' : 'opacity-0'}`} style={{ transform: 'rotate(-3deg)' }}>Ваш квиток уже тут</div>
-                </div>
-                <button type="button" onClick={toggle} aria-expanded={env !== 'closed'} aria-label={env === 'out' ? 'Сховати квиток у конверт' : 'Відкрити конверт із квитком'} className="block w-full text-left">
-                  <Envelope state={env} className="ticket-env" face={
-                    <>
-                      <div className="env-address">
-                        <div className="smallcaps text-[11px] tracking-[.28em] text-ink/60">вручити особисто</div>
-                        <div className="font-script text-[30px] leading-[1.05]">{nameOf(me)}</div>
-                      </div>
-                      <Stamp src={art('moon.jpg')} label="ТЕАТР" date={fmtShort(show.starts_at)} style={{ right: '7%', bottom: '10%' }} />
-                    </>
-                  }>
-                    <Ticket show={show} theatre={th?.name} />
-                  </Envelope>
-                </button>
-                <p className="font-script text-[28px] text-velvet mt-6">{env === 'out' ? 'Натисніть, щоб сховати в конверт' : env === 'closed' ? 'Зламайте печатку' : '…'}</p>
-                <a className={`btn btn-ghost mt-2 transition-opacity ${env === 'out' ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} href={`#show-${show.id}`} tabIndex={env === 'out' ? 0 : -1}>Усі деталі вистави</a>
-              </div>
-            </>
-          )}
+    <section ref={ref} className="reveal max-w-6xl mx-auto px-5 sm:px-8 py-16">
+      <div className="next-card">
+        <div className="poster env-stage">
+          {show.poster_url ? <img src={show.poster_url} alt="" className="absolute inset-0 w-full h-full object-cover" /> : <img src={art(img)} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: pos }} />}
+          <div className="absolute inset-0 bg-[rgba(8,18,18,.55)] backdrop-blur-[2px]" />
+          <div className="relative h-full flex flex-col items-center justify-center px-6 py-14 [container-type:inline-size]">
+            <button type="button" onClick={toggle} aria-expanded={env !== 'closed'} aria-label={env === 'out' ? 'Сховати квиток у конверт' : 'Відкрити конверт із квитком'} className="block w-full max-w-[360px] text-left [container-type:inline-size]">
+              <Envelope state={env} className="ticket-env env-modern" seal="Т" face={<div className="env-face"><div className="to">для</div><div className="name">{nameOf(me)}</div></div>}>
+                <Ticket show={show} theatre={th?.name} />
+              </Envelope>
+            </button>
+            <div className={`env-hint mt-8 transition-opacity ${env === 'open' || env === 'back' ? 'opacity-0' : 'opacity-100'}`}>{env === 'out' ? 'Торкніться, щоб сховати' : 'Зламайте печатку'}</div>
+          </div>
+        </div>
+        <div className="p-6 sm:p-10 flex flex-col">
+          <div className="eyebrow">Наступна вистава</div>
+          <h2 className="ed-title text-[clamp(36px,5.5vw,60px)] mt-3 [text-wrap:balance]">{show.title}</h2>
+          {show.playwright && <p className="font-display italic text-[18px] text-[#efe6d8]/70 mt-2">{show.playwright}</p>}
+          <div className="hair my-7" />
+          <dl className="grid grid-cols-2 gap-6 text-[15px]">
+            <div><dt className="eyebrow !text-[#efe6d8]/45">Коли</dt><dd className="mt-1.5">{fmtDate(show.starts_at)}<br /><span className="text-[#efe6d8]/60">{WEEKDAYS[new Date(show.starts_at).getDay()]}, {fmtTime(show.starts_at)}</span></dd></div>
+            <div><dt className="eyebrow !text-[#efe6d8]/45">Де</dt><dd className="mt-1.5">{th?.name || 'Театр не вказано'}<br /><span className="text-[#efe6d8]/60">{show.stage || th?.address || ''}</span></dd></div>
+            {(show.entry.seat_row || show.entry.seat_number) && <div><dt className="eyebrow !text-[#efe6d8]/45">Місце</dt><dd className="mt-1.5">{[show.entry.seat_row && `ряд ${show.entry.seat_row}`, show.entry.seat_number && `місце ${show.entry.seat_number}`].filter(Boolean).join(', ')}</dd></div>}
+            {(show.people || []).length > 0 && <div><dt className="eyebrow !text-[#efe6d8]/45">Разом із</dt><dd className="mt-1.5 flex -space-x-2">{show.people.map((p) => <Avatar key={p.profile?.id} p={p.profile} size={32} className="!border-[#0c1a19] !border-2" />)}</dd></div>}
+          </dl>
+          <div className="hair my-7" />
+          <div className="count-row" aria-label="До початку">
+            <div><b>{days}</b><span>{plural(days, 'день', 'дні', 'днів')}</span></div>
+            <div><b>{hours}</b><span>{plural(hours, 'година', 'години', 'годин')}</span></div>
+            <div><b>{mins}</b><span>{plural(mins, 'хвилина', 'хвилини', 'хвилин')}</span></div>
+          </div>
+          <div className="flex gap-3 mt-auto pt-8 flex-wrap"><a className="btn btn-primary" href={`#show-${show.id}`}>Квиток і деталі</a></div>
         </div>
       </div>
-      <Lace flip />
     </section>
   )
 }

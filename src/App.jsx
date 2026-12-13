@@ -17,6 +17,7 @@ import Welcome from './pages/Welcome.jsx'
 import Privacy from './pages/Privacy.jsx'
 import Curtain from './components/Curtain.jsx'
 import { Avatar } from './components/ShowBits.jsx'
+import Logo from './components/Logo.jsx'
 
 const Ctx = createContext(null)
 export const useData = () => useContext(Ctx)
@@ -80,10 +81,7 @@ export default function App() {
       {curtain && <Curtain onDone={curtainDone} />}
       <header className="sticky top-0 z-40 px-3 pt-2" style={{ paddingTop: 'max(8px, env(safe-area-inset-top))' }}>
         <div className="glass max-w-6xl mx-auto h-14 pl-5 pr-2 rounded-full flex items-center justify-between gap-3 text-velvet">
-          <a href="#home" className="flex items-baseline gap-2">
-            <span className="font-script text-[30px] leading-none">Teatro</span>
-            <span className="ui-label hidden min-[380px]:inline !text-[11px]">театральний щоденник</span>
-          </a>
+          <a href="#home" aria-label="Театральний щоденник — на головну"><Logo /></a>
           <nav className="hidden md:flex gap-1" aria-label="Розділи">
             {NAV.map((n) => <a key={n.h} href={'#' + n.h} className={`nav-pill ${active === n.h ? 'on' : ''}`}>{n.label}{n.h === 'cabinet' && badge > 0 && <Dot n={badge} />}{n.h === 'home' && toRate > 0 && <Dot n={toRate} />}</a>)}
           </nav>
@@ -92,12 +90,12 @@ export default function App() {
       </header>
       {MODE === 'demo' && <DemoBar />}
       <main key={hash.startsWith('view-') ? 'shows' : hash} className="pb-6 page-in">{!(hash === 'home' || hash === '') && <StarGarland seed={hash.length + 3} />}{page}</main>
-      <footer className="text-center pb-32 md:pb-10 pt-6 text-ink/60"><div className="font-script text-[32px] text-velvet">Finita la commedia</div><span className="ui-hint">до наступної вистави</span><div className="mt-2"><a href="#privacy" className="ui-link">Конфіденційність</a></div></footer>
+      <footer className="text-center pb-32 md:pb-10 pt-14 text-ink/60"><div className="hair max-w-6xl mx-auto mb-10" /><Logo className="justify-center" /><div className="ui-hint mt-3">Finita la commedia — до наступної вистави</div><div className="mt-2"><a href="#privacy" className="ui-link">Конфіденційність</a></div></footer>
       <nav className="md:hidden fixed inset-x-3 z-40 glass rounded-[28px] grid grid-cols-5 px-1" style={{ bottom: 'max(10px, env(safe-area-inset-bottom))' }} aria-label="Розділи">
         {NAV.map((n) => (
           <a key={n.h} href={'#' + n.h} className={`relative flex flex-col items-center justify-center h-[62px] tab-item ${active === n.h ? 'text-velvet' : 'text-ink/55'}`}>
             {n.accent
-              ? <span className="w-12 h-12 -mt-1 rounded-full text-paper-light grid place-items-center shadow-[0_10px_20px_-8px_rgba(23,64,61,.8)]" style={{ background: 'linear-gradient(180deg,#e88fa0,#b8506a)', boxShadow: '0 10px 20px -8px rgba(184,80,106,.8), inset 0 0 0 2px rgba(255,243,196,.6)' }}>{n.icon}</span>
+              ? <span className="w-12 h-12 -mt-1 rounded-full grid place-items-center bg-[#efe6d8] text-[#0c1a19]">{n.icon}</span>
               : <span className={`relative grid place-items-center w-11 h-8 rounded-full transition-colors ${active === n.h ? 'bg-velvet/10' : ''}`}>{n.icon}{n.h === 'cabinet' && badge > 0 && <Dot n={badge} />}{n.h === 'home' && toRate > 0 && <Dot n={toRate} />}</span>}
             {!n.accent && <span className="mt-0.5">{n.label}</span>}
           </a>

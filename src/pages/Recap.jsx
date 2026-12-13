@@ -2,10 +2,11 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useData } from '../App.jsx'
 import { stats, yearsOf } from '../lib/stats.js'
 import { Frame, Poster, Stars, WaxSeal, fmtRating } from '../components/Ornaments.jsx'
-import { Avatar, nameOf, portraitFor } from '../components/ShowBits.jsx'
+import { Avatar, nameOf, portraitFor, avatarSrc } from '../components/ShowBits.jsx'
 import Ticket from '../components/Ticket.jsx'
 import { ShareImage, loadImg, photoBackdrop, wrap, star, spaced, poster as drawPoster, FONTS, W, H, GOLD, CREAM } from '../components/ShareTicket.jsx'
 import { MONTHS_NOM, plural, art, go, ROMAN_YEAR } from '../lib/util.js'
+import { personaOf, zodiacOf } from '../lib/persona.js'
 
 const MONTH_LOC = ['січні', 'лютому', 'березні', 'квітні', 'травні', 'червні', 'липні', 'серпні', 'вересні', 'жовтні', 'листопаді', 'грудні']
 
@@ -58,6 +59,8 @@ export default function Recap({ year }) {
   const maxM = Math.max(1, ...st.months.map((m) => m.length))
   const posters = [...st.seen].sort((a, b) => (b.entry.rating || 0) - (a.entry.rating || 0)).slice(0, 6)
   const th = (s) => thMap[s?.theatre_id]?.name
+  const who = personaOf(st)
+  const zod = zodiacOf(st)
 
   const slides = !n ? [
     { key: 'e', dur: 7000, el: <Scene bg="moon.jpg" pos="50% 40%"><In className="font-script text-[44px] leading-none">{year}</In><In d={.3} fx="zoom" as="h1" className="font-display uppercase text-[52px] leading-[.9] mt-2">Завіса ще не піднялась</In><In d={.7} as="p" className="italic mt-4 text-[19px]">У цьому році ще немає переглянутих вистав.</In></Scene> },
@@ -146,6 +149,23 @@ export default function Recap({ year }) {
         )}
         {st.alone > 0 && <In d={1.6} as="p" className="mt-8 text-[18px]">а {st.alone} {plural(st.alone, 'виставу', 'вистави', 'вистав')} — наодинці з собою</In>}
       </Scene>) },
+    { key: 'persona', dur: 8000, el: (
+      <Scene bg="stage.jpg" pos="50% 30%" dim={.72} seed={11} sparks={18}>
+        <In className="eyebrow !text-[#e9cf8e]">ваш театральний образ року</In>
+        <In d={.4} fx="rise" className="mt-5"><div className="rc-arch"><img src={art(who.img)} alt={who.name} /></div></In>
+        <h2 className="ed-title text-[clamp(44px,13vw,64px)] mt-5">{[...who.name].map((ch, i) => <span key={i} className="rc-in rc-letter" style={{ animationDelay: `${1.1 + i * .07}s` }}>{ch}</span>)}</h2>
+        <In d={1.8} as="p" className="font-display italic text-[20px] text-[#e8b4b8] mt-2 max-w-xs">«{who.motto}»</In>
+        <In d={2.3} as="p" className="text-[15px] leading-relaxed text-[#efe6d8]/80 mt-4 max-w-xs">{who.text}</In>
+      </Scene>) },
+    zod && { key: 'zodiac', dur: 7000, el: (
+      <Scene bg="forest.jpg" pos="50% 40%" dim={.62} seed={12} sparks={26}>
+        <In className="eyebrow !text-[#e9cf8e]">театральний зодіак</In>
+        <In d={.3} fx="zoom" className="rc-glyph">{zod.glyph}</In>
+        <In d={.9} className="text-[15px] text-[#efe6d8]/70 mt-2">ваш знак</In>
+        <h2 className="ed-title text-[clamp(52px,15vw,76px)] mt-1"><i>{zod.sign}</i></h2>
+        <In d={1.5} as="p" className="text-[16px] leading-relaxed text-[#efe6d8]/85 mt-4 max-w-xs">{zod.text}</In>
+        <In d={2} as="p" className="eyebrow !text-[#efe6d8]/50 mt-6">за вашим найтеатральнішим місяцем — {MONTHS_NOM[zod.month].toLowerCase()}</In>
+      </Scene>) },
     st.quote && { key: 'quote', dur: 8000, el: (
       <Scene bg="moon.jpg" pos="50% 45%" dim={.7} seed={9}>
         <In className="font-script text-rose text-[40px] leading-none">цитата року</In>
@@ -226,7 +246,7 @@ const ShareIcon = () => <svg viewBox="0 0 24 24" width="22" height="22" fill="no
 
 /* Сторіз 1080×1920 з підсумком року: сцена, рік золотом, цифри, вечір року, компаньйони */
 export async function drawRecap({ st, year, me, thMap }) {
-  await Promise.all([...FONTS, '400 200px "Yeseva One"', '400 70px "Great Vibes"'].map((f) => document.fonts.load(f, 'АаБбЯя0').catch(() => {})))
+  await Promise.all([...FONTS, '400 200px "Yeseva One"', '400 40px "Playfair Display"', 'italic 400 40px "Playfair Display"'].map((f) => document.fonts.load(f, 'АаБбЯя0').catch(() => {})))
   const c = document.createElement('canvas'); c.width = W; c.height = H
   const ctx = c.getContext('2d')
   ctx.fillStyle = '#0a2526'; ctx.fillRect(0, 0, W, H)
@@ -260,10 +280,10 @@ export async function drawRecap({ st, year, me, thMap }) {
     y += 90
   }
   if (st.busiest) {
-    ctx.fillStyle = 'rgba(246,233,214,.9)'; ctx.font = 'italic 500 40px "Cormorant Garamond", serif'
+    ctx.fillStyle = 'rgba(246,233,214,.9)'; ctx.font = 'italic 400 36px "Playfair Display", serif'
     ctx.fillText(`найтеатральніший місяць — ${MONTHS_NOM[st.busiest[0]].toLowerCase()}`, W / 2, y); y += 60
   }
-  if (st.favGenre) { ctx.fillStyle = 'rgba(246,233,214,.9)'; ctx.font = 'italic 500 40px "Cormorant Garamond", serif'; ctx.fillText(`улюблений жанр — ${st.favGenre}`, W / 2, y); y += 60 }
+  { const who = personaOf(st), z = zodiacOf(st); ctx.fillStyle = 'rgba(246,233,214,.92)'; ctx.font = 'italic 400 40px "Playfair Display", serif'; ctx.fillText(`мій образ — ${who.name}${z ? ` · знак — ${z.sign}` : ''}`, W / 2, y); y += 60 }
 
   // компаньйони: портрети в золотих колах
   const comp = st.companions.slice(0, 4)
@@ -273,7 +293,7 @@ export async function drawRecap({ st, year, me, thMap }) {
     const R = 56, gap = 40, total = comp.length * 2 * R + (comp.length - 1) * gap
     for (let i = 0; i < comp.length; i++) {
       const p = comp[i].profile; const cx = W / 2 - total / 2 + R + i * (2 * R + gap), cy = y + R + 10
-      const im = (p.avatar_url && await loadImg(p.avatar_url)) || await loadImg(art(portraitFor(p.id)[0]))
+      const im = (await loadImg(avatarSrc(p))) || await loadImg(art(portraitFor(p.id)[0]))
       ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip()
       if (im) { const s = Math.max(2 * R / im.width, 2 * R / im.height); ctx.drawImage(im, cx - im.width * s / 2, cy - im.height * s / 2, im.width * s, im.height * s) }
       ctx.restore()

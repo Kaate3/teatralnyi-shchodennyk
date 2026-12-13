@@ -17,10 +17,10 @@ export default {
       fontFamily: {
         ui: ['Manrope', 'system-ui', 'sans-serif'],
         forum: ['Forum', 'Oranienbaum', 'serif'],
-        display: ['"Yeseva One"', 'Oranienbaum', '"Old Standard TT"', 'serif'],
-        old: ['"Old Standard TT"', 'Georgia', 'serif'],
+        display: ['"Playfair Display"', 'Georgia', 'serif'],
+        old: ['"Playfair Display"', 'Georgia', 'serif'],
         sc: ['"Cormorant SC"', '"Cormorant Garamond"', 'serif'],
-        script: ['"Great Vibes"', '"Marck Script"', 'cursive'],
+        script: ['"Playfair Display"', 'Georgia', 'serif'],
         body: ['"Cormorant Garamond"', 'Georgia', 'serif'],
       },
     },

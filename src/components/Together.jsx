@@ -59,10 +59,11 @@ export default function Together() {
   const list = useMemo(() => matchTogether(items, wishes), [items, wishes])
   if (!list.length) return null
   return (
-    <section className="px-5 pt-8 max-w-2xl mx-auto">
-      <div className="font-script text-terra text-[36px] leading-none text-center" style={{ transform: 'rotate(-3deg)' }}>Хто хоче піти?</div>
-      <p className="ui-hint text-center mt-1">Друзі мають ці вистави у «Хочу піти». Сходіть разом!</p>
-      <ul className="mt-4 space-y-3">
+    <section className="px-5 sm:px-8 pt-16 max-w-6xl mx-auto">
+      <div className="eyebrow">Разом</div>
+      <h2 className="ed-title text-[clamp(30px,5vw,46px)] mt-2">Хто хоче піти?</h2>
+      <p className="text-[#efe6d8]/60 mt-2 max-w-xl">Друзі мають ці вистави у «Хочу піти». Сходіть разом!</p>
+      <ul className="mt-6 grid md:grid-cols-2 gap-4">
         {list.map(({ item, friends }) => (
           <li key={item.entry.id} className="paper clip p-3 sm:p-4 flex gap-3 items-center together-card">
             <a href={`#show-${item.id}`} className="w-14 h-[74px] shrink-0 rounded-md overflow-hidden block"><Poster show={item} small /></a>

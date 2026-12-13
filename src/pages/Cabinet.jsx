@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react'
 import { useData } from '../App.jsx'
 import { api, MODE, validUsername } from '../lib/store.js'
 import { Heading, Frame, Rule, Stars, Poster, EmptyStage, Fragment } from '../components/Ornaments.jsx'
-import { Avatar, nameOf, portraitFor } from '../components/ShowBits.jsx'
+import { Avatar, nameOf, portraitFor, avatarSrc, isPhoto } from '../components/ShowBits.jsx'
+import { AvatarEdit } from '../components/AvatarPicker.jsx'
 import { stats } from '../lib/stats.js'
 import { fmtDate, plural, art, go } from '../lib/util.js'
 
@@ -12,7 +13,7 @@ export function Portrait({ p, className = 'w-40 h-48' }) {
   const [src, pos] = portraitFor(p.id)
   return (
     <Frame oval className={className} innerClass="w-full h-full">
-      <img src={p.avatar_url || art(src)} alt={p.avatar_url ? `Портрет: ${nameOf(p)}` : ''} className="w-full h-full object-cover" style={p.avatar_url ? undefined : { objectPosition: pos }} />
+      <img src={avatarSrc(p)} alt={isPhoto(p) ? `Портрет: ${nameOf(p)}` : ''} className="w-full h-full object-cover" style={isPhoto(p) ? undefined : { objectPosition: pos }} />
     </Frame>
   )
 }
@@ -49,14 +50,8 @@ export default function Cabinet() {
   return (
     <div className="pb-6">
       <section className="relative px-5 pt-10 pb-8 overflow-hidden">
-        <Fragment src="moon.jpg" torn seed={4} className="absolute -right-10 top-6 w-40 h-32 rotate-[7deg] hidden sm:block" />
         <div className="max-w-3xl mx-auto flex flex-col sm:flex-row items-center gap-6 sm:gap-10">
-          <div className="relative">
-            <Portrait p={me} />
-            <label className="absolute -bottom-2 left-1/2 -translate-x-1/2 btn btn-ghost !min-h-[38px] !px-3 !text-[14px] cursor-pointer whitespace-nowrap">змінити портрет
-              <input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { await api.saveProfile({}, f); await reload() } }} />
-            </label>
-          </div>
+          <AvatarEdit p={me} onSave={async (v) => { await api.saveProfile({}, v); await reload() }} size={150} />
           <div className="text-center sm:text-left">
             <div className="font-script text-terra text-[38px] leading-none" style={{ transform: 'rotate(-3deg)' }}>Особистий кабінет</div>
             <h1 className="font-display uppercase text-velvet text-[clamp(48px,14vw,92px)] leading-[.9] [overflow-wrap:anywhere]">{me.display_name || '@' + me.username}</h1>
@@ -152,7 +147,6 @@ export default function Cabinet() {
             <div className="mt-1 space-y-1.5">{PRIVACY.map(([v, l, d]) => <label key={v} className={`flex gap-3 items-start p-2.5 border cursor-pointer ${form.privacy === v ? 'border-terra bg-[rgba(242,160,180,.14)] rounded-xl' : 'border-gold/40 rounded-xl'}`}><input type="radio" name="privacy" className="mt-1.5 accent-[#17403D] w-4 h-4" checked={form.privacy === v} onChange={() => set('privacy')(v)} /><span><b className="font-semibold">{l}</b><span className="block text-[15px] italic text-ink/70">{d}</span></span></label>)}</div>
           </fieldset>
           <button className="btn btn-primary w-full" onClick={save}>{msg || 'Зберегти'}</button>
-          {me.avatar_url && <button className="btn btn-ghost w-full" onClick={async () => { await api.saveProfile({}, null); await reload() }}>Повернути портрет за замовчуванням</button>}
           <button className="btn btn-ghost w-full" onClick={() => { go('home'); api.signOut() }}>Вийти</button>
           <button className="btn btn-ghost w-full" onClick={async () => {
             const data = await api.exportData()

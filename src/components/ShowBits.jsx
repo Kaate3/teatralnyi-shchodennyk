@@ -6,6 +6,15 @@ import { art } from '../lib/util.js'
 
 /* Персонажі казкової сцени: П’єро, Коломбіна, Арлекін, Місяць, балерина, фокусник */
 const PORTRAITS = [['av-1.jpg', '50% 35%'], ['av-2.jpg', '50% 40%'], ['av-3.jpg', '50% 38%'], ['av-4.jpg', '50% 50%'], ['av-5.jpg', '50% 35%'], ['av-6.jpg', '50% 35%']]
+export const PRESETS = PORTRAITS.map(([f]) => f)
+export const PRESET_NAMES = ['П’єро', 'Коломбіна', 'Арлекін', 'Місяць', 'Балерина', 'Фокусник']
+/* Власне фото, обраний персонаж («preset:av-3.jpg») або персонаж за замовчуванням */
+export const isPhoto = (p) => !!p?.avatar_url && !p.avatar_url.startsWith('preset:')
+export function avatarSrc(p) {
+  const a = p?.avatar_url || ''
+  if (a.startsWith('preset:')) return art(a.slice(7))
+  return a || art(portraitFor(p?.id)[0])
+}
 export function portraitFor(id = '') { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0; return PORTRAITS[Math.abs(h) % PORTRAITS.length] }
 
 /* Аватар: власне фото або фрагмент портрета за замовчуванням */
@@ -14,7 +23,7 @@ export function Avatar({ p, size = 40, className = '' }) {
   const [src, pos] = portraitFor(p.id)
   return (
     <span className={`inline-block rounded-full overflow-hidden border border-gold shrink-0 align-middle ${className}`} style={{ width: size, height: size }}>
-      <img src={p.avatar_url || art(src)} alt="" className="w-full h-full object-cover" style={p.avatar_url ? undefined : { objectPosition: pos }} />
+      <img src={avatarSrc(p)} alt="" className="w-full h-full object-cover" style={isPhoto(p) ? undefined : { objectPosition: pos }} />
     </span>
   )
 }

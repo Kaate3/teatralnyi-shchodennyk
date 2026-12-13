@@ -28,27 +28,8 @@ export function Fragment({ src, alt = '', torn = false, seed = 3, className = ''
 
 /* Мереживо: справжній візерунок із дірочками, крізь які видно фон */
 /* Фестони з перлинками: край сторінки, як у казкової завіси (раніше — мереживо) */
-export function Lace({ flip = false, className = '', color = '#0c2d2c' }) {
-  const id = React.useId().replace(/:/g, '')
-  return (
-    <svg className={`block w-full h-[34px] ${className}`} style={{ transform: flip ? 'scaleY(-1)' : undefined, filter: 'drop-shadow(0 -4px 6px rgba(0,0,0,.35))' }} aria-hidden="true" preserveAspectRatio="none">
-      <defs>
-        <pattern id={`p${id}`} width="44" height="34" patternUnits="userSpaceOnUse">
-          <path d="M0 34 V18 A 22 16 0 0 1 44 18 V34 Z" fill={color} />
-          <path d="M0 18 A 22 16 0 0 1 44 18" fill="none" stroke="#C9A24A" strokeWidth="1.2" strokeDasharray="2 3" />
-          <circle cx="0" cy="18" r="2.6" fill="#fff6e6" stroke="#C9A24A" strokeWidth=".8" />
-          <circle cx="44" cy="18" r="2.6" fill="#fff6e6" stroke="#C9A24A" strokeWidth=".8" />
-        </pattern>
-      </defs>
-      <rect width="100%" height="34" fill={`url(#p${id})`} />
-    </svg>
-  )
-}
-export const Rule = ({ className = '' }) => (
-  <div className={`flex items-center gap-3 text-gold ${className}`} role="separator" aria-hidden="true">
-    <span className="flex-1 h-px bg-current opacity-70" /><svg viewBox="-10 -10 20 20" width="14" height="14" className="star-ic"><path d="M0 -9 L2.2 -3 L8.6 -2.8 L3.6 1.2 L5.3 7.4 L0 3.8 L-5.3 7.4 L-3.6 1.2 L-8.6 -2.8 L-2.2 -3Z" fill="currentColor" /></svg><span className="flex-1 h-px bg-current opacity-70" />
-  </div>
-)
+export function Lace({ className = '' }) { return <div className={`hair ${className}`} aria-hidden="true" /> }
+export const Rule = ({ className = '' }) => <div className={`hair my-2 ${className}`} role="separator" aria-hidden="true" />
 
 /* Казкова зірка-бал для оцінки. fill — від 0 до 1 (половинки й чверті) */
 const STAR = 'M12 1.8 C 12.6 1.8, 13 2.3, 13.3 3 L 15.2 7.6 L 20.1 8.1 C 21.6 8.3, 22.1 9.9, 21 10.9 L 17.3 14.2 L 18.4 19.1 C 18.7 20.6, 17.2 21.6, 15.9 20.8 L 12 18.3 L 8.1 20.8 C 6.8 21.6, 5.3 20.6, 5.6 19.1 L 6.7 14.2 L 3 10.9 C 1.9 9.9, 2.4 8.3, 3.9 8.1 L 8.8 7.6 L 10.7 3 C 11 2.3, 11.4 1.8, 12 1.8 Z'
@@ -153,10 +134,6 @@ export function Frame({ oval = false, children, className = '', innerClass = '',
 const SCENES = [['pierrot.jpg', '50% 45%'], ['moon.jpg', '50% 35%'], ['forest.jpg', '40% 40%'], ['satin.jpg', '30% 50%'], ['stage.jpg', '50% 20%'], ['pierrot-tall.jpg', '50% 55%']]
 export function sceneFor(key = '') { let h = 7; for (const c of String(key)) h = (h * 31 + c.charCodeAt(0)) | 0; return SCENES[Math.abs(h) % SCENES.length] }
 
-function PosterVignette({ k }) {
-  const [img, pos] = sceneFor(k)
-  return <div className="mt-[3cqi] w-[78%] aspect-[4/3] rounded-[50%/42%] overflow-hidden shrink-0 shadow-[0_0_0_2px_#c9a24a,0_0_0_4px_#fbf2e7,0_0_0_5px_#c9a24a]"><img src={art(img)} alt="" loading="lazy" className="w-full h-full object-cover" style={{ objectPosition: pos }} /></div>
-}
 
 /* Постер або типографська афіша в стилі старих театральних програмок */
 export function Poster({ show, theatre, small = false }) {
@@ -172,17 +149,20 @@ export function Poster({ show, theatre, small = false }) {
       </div>
     )
   }
+  const [img, pos] = sceneFor(show.title || show.id)
   return (
-    <div className="w-full h-full programme flex flex-col items-center text-center px-[7cqi] py-[8cqi] text-ink overflow-hidden [container-type:inline-size]">
-      <div className="w-full border-y border-ink/60 py-0.5"><div className="border-y border-ink/30 py-1 smallcaps text-[clamp(9px,7cqi,13px)] leading-tight truncate">{theatre || 'Театр'}</div></div>
-      <div className="mt-[3cqi] font-old italic text-[clamp(9px,7cqi,14px)] text-ink/70 whitespace-nowrap">прем’єра сезону</div>
-      <PosterVignette k={show.title || show.id} />
-      <div className="flex-1 flex items-center"><span className="font-display uppercase leading-[.92] text-velvet text-[clamp(12px,13cqi,30px)] [text-wrap:balance] [overflow-wrap:anywhere] line-clamp-3">{show.title}</span></div>
-      {show.playwright && <div className="font-old italic text-[clamp(9px,7cqi,14px)] leading-tight line-clamp-2">{show.playwright}</div>}
-      <div className="w-full border-t border-ink/50 mt-[4cqi] pt-1 smallcaps text-[clamp(9px,7cqi,13px)] text-ink/70 truncate">{(show.genres || [])[0] || 'вистава'}</div>
+    <div className="w-full h-full relative overflow-hidden bg-[#0c1a19] [container-type:inline-size]">
+      <img src={art(img)} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: pos }} />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,26,25,.55)_0%,rgba(12,26,25,0)_30%,rgba(12,26,25,.1)_50%,rgba(12,26,25,.92)_100%)]" />
+      <div className="absolute top-0 inset-x-0 p-[7cqi] text-[#efe6d8]/80 font-ui font-semibold uppercase tracking-[.18em] text-[clamp(8px,5.5cqi,11px)] truncate">{theatre || 'Театр'}</div>
+      <div className="absolute bottom-0 inset-x-0 p-[7cqi] text-left">
+        <div className="font-display text-[#efe6d8] text-[clamp(14px,12cqi,30px)] leading-[1.02] [text-wrap:balance] [overflow-wrap:anywhere] line-clamp-3">{show.title}</div>
+        {show.playwright && <div className="font-display italic text-[#e8b4b8] text-[clamp(9px,6.5cqi,14px)] mt-[2cqi] truncate">{show.playwright}</div>}
+      </div>
     </div>
   )
 }
+
 
 /* Порожня сцена із завісою */
 export function EmptyStage({ title = 'Завіса ще не піднялась', text, action }) {
@@ -200,10 +180,13 @@ export function EmptyStage({ title = 'Завіса ще не піднялась'
 
 /* Заголовок: рукописне слово поверх книжкового капсу */
 export function Heading({ script, title, className = '', align = 'center' }) {
+  // останнє слово — курсивом, як у журнальних заголовках
+  const words = String(title).split(' ')
+  const head = words.length > 1 ? words.slice(0, -1).join(' ') + ' ' : ''
   return (
     <div className={`${align === 'left' ? 'text-left' : 'text-center'} ${className}`}>
-      {script && <div className="font-script text-terra text-[40px] leading-[.8] relative z-10 mb-1" style={{ transform: 'rotate(-4deg)' }}>{script}</div>}
-      <h2 className="font-display foil-title text-[clamp(34px,9vw,58px)] leading-[1.04] pb-1 [text-wrap:balance]">{title}</h2>
+      {script && <div className="eyebrow mb-3">{script}</div>}
+      <h2 className="ed-title text-[clamp(32px,6vw,52px)] [text-wrap:balance]">{head}<i>{words[words.length - 1]}</i></h2>
     </div>
   )
 }

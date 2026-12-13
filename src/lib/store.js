@@ -117,7 +117,8 @@ const demo = {
   async saveProfile(patch, avatarFile) {
     if (patch.username && db.profiles.some((p) => p.username === patch.username && p.id !== db.me)) throw new Error('Цей нік уже зайнятий.')
     let avatar_url = P(db.me).avatar_url
-    if (avatarFile) avatar_url = (await compressImage(avatarFile, 500)).dataUrl
+    if (typeof avatarFile === 'string') avatar_url = avatarFile
+    else if (avatarFile) avatar_url = (await compressImage(avatarFile, 500)).dataUrl
     if (avatarFile === null) avatar_url = ''
     db.profiles = db.profiles.map((p) => p.id === db.me ? { ...p, ...patch, avatar_url } : p); persist()
   },
@@ -234,7 +235,7 @@ const demo = {
 /* ═════════════════════════ SUPABASE ═════════════════════════ */
 const must = ({ data, error }) => { if (error) throw error; return data }
 async function signedMap(paths) {
-  const list = [...new Set(paths.filter(Boolean))]; if (!list.length) return {}
+  const list = [...new Set(paths.filter((x) => x && !x.startsWith('preset:')))]; if (!list.length) return {}
   const { data } = await sb.storage.from(BUCKET).createSignedUrls(list, 60 * 60 * 6)
   return Object.fromEntries((data || []).map((d) => [d.path, d.signedUrl]))
 }
@@ -246,7 +247,7 @@ async function upload(blob, folder) {
 }
 async function withAvatars(profiles) {
   const urls = await signedMap(profiles.map((p) => p?.avatar_path))
-  return profiles.map((p) => p && { ...p, username: p.username || '', avatar_url: p.avatar_path ? urls[p.avatar_path] : '' })
+  return profiles.map((p) => p && { ...p, username: p.username || '', avatar_url: p.avatar_path ? (p.avatar_path.startsWith('preset:') ? p.avatar_path : urls[p.avatar_path]) : '' })
 }
 const PROFILE_COLS = 'id, username, display_name, city, bio, avatar_path, privacy'
 async function itemsFromEntries(entries) {
@@ -294,7 +295,8 @@ const remote = {
   async myProfile() { const id = await meId(); const p = must(await sb.from('profiles').select(PROFILE_COLS).eq('id', id).single()); return (await withAvatars([p]))[0] },
   async saveProfile(patch, avatarFile) {
     const id = await meId(); const row = { ...patch }
-    if (avatarFile) row.avatar_path = await upload((await compressImage(avatarFile, 500)).blob, 'avatars')
+    if (typeof avatarFile === 'string') row.avatar_path = avatarFile // «preset:av-3.jpg» — персонаж зі сцени
+    else if (avatarFile) row.avatar_path = await upload((await compressImage(avatarFile, 500)).blob, 'avatars')
     if (avatarFile === null) row.avatar_path = null
     const { error } = await sb.from('profiles').update(row).eq('id', id)
     if (error) throw new Error(error.code === '23505' ? 'Цей нік уже зайнятий.' : error.message)
