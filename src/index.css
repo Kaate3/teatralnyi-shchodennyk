@@ -377,7 +377,8 @@ body {
 
 /* героїчна шапка: висота й тінь під сценою */
 .hero-fairy { background: #0b2b2c; }
-.fairy-stage { position: relative; background: #0b2b2c; }
+.fairy-stage { background: #0b2b2c; }
+.fairy-stage:not(.absolute) { position: relative; }
 .fs-drape { position: absolute; top: 0; height: 100%; width: clamp(70px, 24%, 300px); filter: drop-shadow(0 8px 12px rgba(0,0,0,.35)); }
 .fs-drape-l { left: 0; }
 .fs-drape-r { right: 0; transform: scaleX(-1); }
@@ -396,3 +397,4 @@ body {
 .plaid-rose .countdown .num { color: var(--velvet); }
 .fs-drape { width: clamp(44px, 15%, 300px); }
 @media (min-width: 768px) { .fs-drape { width: clamp(90px, 20%, 300px); } }
+.catalog-suggest { margin-top: -6px; border-radius: 16px; background: #fffaf5; border: 1px solid rgba(242,184,192,.8); box-shadow: 0 16px 30px -20px rgba(15,46,46,.5); overflow: hidden; padding-bottom: 4px; }

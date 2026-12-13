@@ -15,7 +15,7 @@ export default function Shows({ view }) {
   return (
     <div className="max-w-6xl mx-auto px-4 pt-8">
       <Heading script="Моя" title="Афіша" />
-      <div className="text-center mt-2"><a href="#theatres" className="smallcaps text-[16px] text-sage-deep underline underline-offset-4">довідник театрів</a></div>
+      <div className="text-center mt-3 flex gap-2 justify-center flex-wrap"><a href="#afisha" className="btn btn-primary btn-sm">✦ Що йде в театрах</a><a href="#theatres" className="btn btn-ghost btn-sm">Довідник театрів</a></div>
       <DiaryViews items={items} view={view} onView={(v) => go(`view-${v}`)} storeKey="teatr-filters-v2" />
     </div>
   )

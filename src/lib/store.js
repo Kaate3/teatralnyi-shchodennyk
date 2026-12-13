@@ -69,6 +69,9 @@ function seed() {
   add({ id: 's11', title: 'Тіні забутих предків', theatre_id: 'th-lesya', starts_at: at(-1, 19), playwright: 'Михайло Коцюбинський', duration: '2 год', genres: ['драма', 'класика'], created_by: O },
     [[O, { status: 'planned', seat_row: '5', seat_number: '7' }], [K, { status: 'planned', invite_state: 'accepted', invited_by: O, seat_row: '5', seat_number: '8', price: '500' }]])
   add({ id: 's12', title: 'Тартюф', theatre_id: 'th-molodyi', starts_at: '', playwright: 'Мольєр', genres: ['комедія'], created_by: O }, [[O, { status: 'wish' }]])
+  add({ id: 's14', title: 'Мина Мазайло', theatre_id: 'th-molodyi', starts_at: at(9), playwright: 'Микола Куліш', director: 'Режисерка Приклад', actors: ['Ірина Вербицька', 'Тарас Мельничук'], genres: ['комедія', 'класика'], duration: '2 год 30 хв', created_by: M }, [[M, { status: 'planned' }]])
+  add({ id: 's15', title: 'Мина Мазайло', theatre_id: 'th-molodyi', starts_at: at(23), playwright: 'Микола Куліш', director: 'Режисерка Приклад', actors: ['Ірина Вербицька', 'Тарас Мельничук'], genres: ['комедія', 'класика'], duration: '2 год 30 хв', created_by: O }, [[O, { status: 'planned' }]])
+  add({ id: 's16', title: 'Король Лір', theatre_id: 'th-franko', starts_at: at(15), playwright: 'Вільям Шекспір', actors: ['Остап Ланевич'], genres: ['трагедія', 'класика'], duration: '3 год', created_by: O }, [[O, { status: 'planned' }]])
   add({ id: 's13', title: 'Чайка', theatre_id: 'th-podil', starts_at: '', playwright: 'Антон Чехов', genres: ['драма'], created_by: O }, [[O, { status: 'wish' }]])
   return {
     profiles, me: K, loggedIn: false, theatres: SEED_THEATRES, shows, entries, photos: [],
@@ -185,6 +188,22 @@ const demo = {
     const { friends } = await demo.friends()
     const ids = friends.map((f) => f.id)
     return db.entries.filter((e) => ids.includes(e.user_id) && e.status === 'wish' && ['owner', 'accepted'].includes(e.invite_state) && canView(e.user_id)).map((e) => ({ ...buildItem(e), owner: P(e.user_id) })).filter((x) => x.title)
+  },
+  // спільна афіша: вистави всіх, хто не закрив щоденник (так само робить функція catalog у базі)
+  async catalog(q = '', lim = 40) {
+    q = q.trim().toLowerCase()
+    const now = Date.now(), g = {}
+    for (const sh of db.shows) {
+      const owner = P(sh.created_by); if (!owner || owner.privacy === 'private') continue
+      if (q && !(sh.title.toLowerCase().includes(q) || (sh.playwright || '').toLowerCase().includes(q))) continue
+      const k = sh.title.trim().toLowerCase() + '|' + (sh.theatre_id || '')
+      g[k] ||= { ...pick(sh, SHOW_FIELDS), starts_at: undefined, dates: [], people: new Set() }
+      if (sh.starts_at && new Date(sh.starts_at) > now && !g[k].dates.includes(sh.starts_at)) g[k].dates.push(sh.starts_at)
+      db.entries.filter((e) => e.show_id === sh.id && ['owner', 'accepted'].includes(e.invite_state)).forEach((e) => g[k].people.add(e.user_id))
+    }
+    return Object.values(g).map((x) => { const dates = x.dates.sort(); return { ...x, dates, next_at: dates[0] || null, people: x.people.size } })
+      .sort((a, b) => (!a.next_at) - (!b.next_at) || (a.next_at || '').localeCompare(b.next_at || '') || b.people - a.people || a.title.localeCompare(b.title, 'uk'))
+      .slice(0, lim)
   },
   async parseUrl() { throw new Error('У демоверсії сайт театру недоступний: браузер не пускає запити до інших доменів. На справжньому сайті це зробить Edge Function.') },
   async exportData() { return { profile: P(db.me), diary: await demo.diary(), friends: await demo.friends() } },
@@ -369,6 +388,11 @@ const remote = {
     const entries = must(await sb.from('entries').select('*').in('user_id', friends.map((f) => f.id)).eq('status', 'wish').in('invite_state', ['owner', 'accepted']).limit(200))
     const items = await itemsFromEntries(entries)
     return items.map((it) => ({ ...it, owner: friends.find((f) => f.id === it.entry.user_id) }))
+  },
+  async catalog(q = '', lim = 40) {
+    const { data, error } = await sb.rpc('catalog', { q: q.trim(), lim })
+    if (error) { console.warn('Афіша недоступна (запустіть 0007_catalog.sql)', error.message); return [] }
+    return (data || []).map((x) => ({ ...x, dates: x.dates || [] }))
   },
   async parseUrl(url) {
     const { data, error } = await sb.functions.invoke('parse-poster', { body: { url } })

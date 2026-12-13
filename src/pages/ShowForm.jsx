@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react'
 import { useData } from '../App.jsx'
 import { api, canUninvite } from '../lib/store.js'
 import { takeInvites } from '../components/Together.jsx'
+import { takePrefill } from './Afisha.jsx'
 import { STATUSES, GENRES, PHOTO_KINDS } from '../lib/constants.js'
 import { Heading, Frame, Poster, StarInput } from '../components/Ornaments.jsx'
 import { Avatar, nameOf } from '../components/ShowBits.jsx'
@@ -16,7 +17,7 @@ export default function ShowForm({ id }) {
   // назву, дату, театр і склад змінює лише автор вистави; інші — свій статус, оцінку, місце й фото
   const canEditShow = !existing || !existing.created_by || existing.created_by === me.id
   const creator = existing && (existing.people || []).find((p) => p.profile?.id === existing.created_by)?.profile
-  const [s, setS] = useState(() => existing ? { ...BLANK, ...existing, ...Object.fromEntries(ENTRY.map((k) => [k, existing.entry[k] ?? BLANK[k]])) } : { ...BLANK, city: me.city || '' })
+  const [s, setS] = useState(() => existing ? { ...BLANK, ...existing, ...Object.fromEntries(ENTRY.map((k) => [k, existing.entry[k] ?? BLANK[k]])) } : fromCatalog({ ...BLANK, city: me.city || '' }, takePrefill()))
   const [invites, setInvites] = useState(() => (existing ? takeInvites(existing.id).filter((p) => !(existing.people || []).some((x) => x.profile?.id === p.id)) : []))          // нові компаньйони (профілі)
   const [uninvite, setUninvite] = useState([])        // скасовані запрошення (id)
   const [posterFile, setPosterFile] = useState(null)
@@ -80,6 +81,7 @@ export default function ShowForm({ id }) {
 
       {canEditShow && <>
       {/* автопідтягування */}
+      {!existing && <div className="text-center mt-2 mb-6"><a href="#afisha" className="btn btn-rose">✦ Обрати з афіші спільноти</a><p className="ui-hint mt-2">або заповніть самі нижче</p></div>}
       <Block title="Афіша театру" hint="Вставте посилання на сторінку вистави — я спробую заповнити поля самостійно.">
         <div className="flex gap-2 flex-col min-[480px]:flex-row">
           <input className="field flex-1" type="url" inputMode="url" placeholder="https://театр.ua/вистава" value={s.url} onChange={set('url')} aria-label="Посилання на виставу" />
@@ -95,7 +97,8 @@ export default function ShowForm({ id }) {
       </Block>
 
       <Block title="Основне">
-        <Field label="Назва вистави *"><input className="field" value={s.title} onChange={set('title')} required /></Field>
+        <Field label="Назва вистави *"><input className="field" value={s.title} onChange={set('title')} required autoComplete="off" /></Field>
+        {!existing && <CatalogSuggest q={s.title} onPick={(c, d) => setS((x) => fromCatalog(x, { ...c, starts_at: d || x.starts_at }))} />}
         <Field label="Театр"><TheatrePicker value={s.theatre_id} onChange={(tid, t) => setS((p) => ({ ...p, theatre_id: tid, city: t?.city || p.city }))} /></Field>
         <div className="grid min-[480px]:grid-cols-2 gap-3">
           <Field label="Сцена / зала"><input className="field" value={s.stage} onChange={set('stage')} placeholder="Основна сцена" /></Field>
@@ -272,6 +275,43 @@ export function PeoplePicker({ exclude = [], onPick, label = 'Додати ко�
           {!list.length && <li className="px-3 py-2 italic text-ink/60">Нікого не знайдено. Якщо людини ще немає в щоденнику, впишіть її нижче.</li>}
         </ul>
       )}
+    </div>
+  )
+}
+
+// поля з афіші спільноти поверх порожньої форми (власні нотатки не чіпаємо)
+function fromCatalog(base, c) {
+  if (!c) return base
+  const keys = ['title', 'theatre_id', 'stage', 'city', 'starts_at', 'url', 'poster_url', 'director', 'playwright', 'actors', 'genres', 'duration', 'description', 'status']
+  const out = { ...base }
+  for (const k of keys) if (c[k] != null && c[k] !== '' && !(Array.isArray(c[k]) && !c[k].length)) out[k] = c[k]
+  return out
+}
+
+/* Підказки з афіші спільноти під назвою: обрали — і театр, склад, опис і дата вже заповнені */
+function CatalogSuggest({ q, onPick }) {
+  const { thMap } = useData()
+  const [list, setList] = React.useState([])
+  const [hide, setHide] = React.useState('')
+  React.useEffect(() => {
+    if (q.trim().length < 2 || hide === q) { setList([]); return }
+    let live = true
+    const t = setTimeout(() => api.catalog(q, 6).then((l) => live && setList(l.filter((c) => c.title.toLowerCase() !== q.trim().toLowerCase() || l.length > 1))).catch(() => {}), 250)
+    return () => { live = false; clearTimeout(t) }
+  }, [q, hide])
+  if (!list.length) return null
+  return (
+    <div className="catalog-suggest" role="listbox" aria-label="З афіші спільноти">
+      <div className="ui-label px-3 pt-2">✦ З афіші спільноти</div>
+      {list.map((c) => (
+        <div key={c.title + c.theatre_id} className="px-3 py-2 border-t border-rose/40 first-of-type:border-0">
+          <button type="button" className="text-left w-full" onClick={() => { onPick(c, c.dates[0]); setHide(c.title); setList([]) }}>
+            <span className="font-display text-velvet text-[18px] leading-tight block">{c.title}</span>
+            <span className="ui-hint block">{[thMap[c.theatre_id]?.name, c.playwright, c.dates.length ? `${c.dates.length} ${c.dates.length === 1 ? 'дата' : c.dates.length < 5 ? 'дати' : 'дат'}` : ''].filter(Boolean).join(' · ')}</span>
+          </button>
+          {c.dates.length > 1 && <div className="flex gap-1.5 flex-wrap mt-1.5">{c.dates.slice(0, 5).map((d) => <button type="button" key={d} className="chip !min-h-[30px] !px-2.5 !text-[12.5px]" onClick={() => { onPick(c, d); setHide(c.title); setList([]) }}>{new Date(d).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' })}, {new Date(d).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })}</button>)}</div>}
+        </div>
+      ))}
     </div>
   )
 }

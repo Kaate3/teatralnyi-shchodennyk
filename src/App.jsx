@@ -6,6 +6,7 @@ import Shows from './pages/Shows.jsx'
 import ShowPage from './pages/ShowPage.jsx'
 import ShowForm from './pages/ShowForm.jsx'
 import Theatres from './pages/Theatres.jsx'
+import Afisha from './pages/Afisha.jsx'
 import Cabinet from './pages/Cabinet.jsx'
 import Friends from './pages/Friends.jsx'
 import Profile from './pages/Profile.jsx'
@@ -61,13 +62,14 @@ export default function App() {
   else if (hash === 'add') page = <ShowForm key="new" />
   else if (hash.startsWith('edit-')) page = <ShowForm key={hash} id={hash.slice(5)} />
   else if (hash === 'theatres') page = <Theatres />
+  else if (hash === 'afisha') page = <Afisha />
   else if (hash === 'cabinet') page = <Cabinet />
   else if (hash === 'friends') page = <Friends />
   else if (hash === 'privacy') page = <Privacy back="#cabinet" />
   else if (hash.startsWith('u-')) page = <Profile key={hash} username={hash.slice(2)} />
   else if (hash.startsWith('recap')) page = <Recap year={+hash.slice(6) || new Date().getFullYear()} />
   else page = <Home />
-  const active = hash.startsWith('view-') || hash.startsWith('show-') || hash === 'theatres' ? 'shows' : hash.startsWith('edit-') ? 'add' : hash.startsWith('u-') ? 'friends' : hash.startsWith('recap') ? 'home' : hash
+  const active = hash.startsWith('view-') || hash.startsWith('show-') || hash === 'theatres' || hash === 'afisha' ? 'shows' : hash.startsWith('edit-') ? 'add' : hash.startsWith('u-') ? 'friends' : hash.startsWith('recap') ? 'home' : hash
   const badge = data.invitations.length + data.friends.incoming.length
   const toRate = data.items.filter((i) => needsRating(i)).length
 

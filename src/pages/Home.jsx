@@ -9,6 +9,7 @@ import Ticket from '../components/Ticket.jsx'
 import RateCard from '../components/RateCard.jsx'
 import Together from '../components/Together.jsx'
 import FairyStage from '../components/FairyStage.jsx'
+import { CatalogCard } from './Afisha.jsx'
 import { stats, yearsOf } from '../lib/stats.js'
 import { needsRating, fmtDate, fmtShort, fmtTime, WEEKDAYS, useNow, useReveal, plural, tiltFor, art, ROMAN_YEAR } from '../lib/util.js'
 
@@ -23,6 +24,7 @@ export default function Home() {
       <RatePrompt now={now} />
       {invitations.length > 0 && <Invitations />}
       <Together />
+      <AfishaTeaser />
       <Season />
       <NextShow show={next} now={now} />
       <Recent list={recent} />
@@ -57,6 +59,24 @@ function RatePrompt({ now }) {
       <div className="font-script text-terra text-[36px] leading-none text-center" style={{ transform: 'rotate(-3deg)' }}>Як пройшла вистава?</div>
       <p className="ui-hint text-center mt-1">Засвітіть зірки, поки враження свіжі</p>
       <div className="mt-4 space-y-3">{list.map((s) => <RateCard key={s.entry.id} item={s} compact />)}</div>
+    </section>
+  )
+}
+
+/* Що йде в театрах: кілька найближчих вистав з афіші спільноти, яких ще немає у щоденнику */
+function AfishaTeaser() {
+  const { items } = useData()
+  const [list, setList] = useState([])
+  useEffect(() => { let live = true; api.catalog('', 20).then((l) => live && setList(l)).catch(() => {}); return () => { live = false } }, [])
+  const norm = (t) => (t || '').toLowerCase().trim()
+  const show = list.filter((c) => c.next_at && !items.some((i) => norm(i.title) === norm(c.title) && (i.theatre_id || '') === (c.theatre_id || ''))).slice(0, 3)
+  if (!show.length) return null
+  return (
+    <section className="px-5 pt-8 max-w-2xl mx-auto">
+      <div className="font-script text-terra text-[36px] leading-none text-center" style={{ transform: 'rotate(-3deg)' }}>Що йде в театрах</div>
+      <p className="ui-hint text-center mt-1">З афіші спільноти: оберіть дату, і вистава вже у вашому щоденнику</p>
+      <ul className="mt-4 space-y-3">{show.map((c) => <CatalogCard key={c.title + c.theatre_id} c={c} />)}</ul>
+      <div className="text-center mt-3"><a href="#afisha" className="ui-link">Уся афіша →</a></div>
     </section>
   )
 }
