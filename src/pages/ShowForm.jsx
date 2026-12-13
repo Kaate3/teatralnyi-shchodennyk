@@ -1,3 +1,4 @@
+import VoiceReview from '../components/VoiceReview.jsx'
 import React, { useMemo, useRef, useState } from 'react'
 import { useData } from '../App.jsx'
 import { api, canUninvite } from '../lib/store.js'
@@ -41,6 +42,8 @@ export default function ShowForm({ id }) {
         title: m.title || p.title, poster_url: m.image || p.poster_url, description: m.description || p.description,
         duration: m.duration || p.duration, actors: [...new Set([...(p.actors || []), ...(m.cast || [])])],
         director: m.director || p.director, playwright: m.playwright || p.playwright,
+        genres: p.genres?.length ? p.genres : (m.genres || []),
+        starts_at: p.starts_at || ((m.dates || []).map((d) => new Date(d)).filter((d) => d > Date.now()).sort((a, b) => a - b)[0]?.toISOString() || ''),
       }))
       if (m.image) { setPosterFile(null); setPosterPreview('') }
       setParse({ state: 'ok', msg: `Підтягнуто: ${['назву', m.image && 'постер', m.description && 'опис', m.duration && 'тривалість', m.cast?.length && `акторів (${m.cast.length})`].filter(Boolean).join(', ')}. Перевірте й підправте.` })
@@ -133,7 +136,7 @@ export default function ShowForm({ id }) {
 
       <Block title="Мої враження" hint="Ваші оцінка й рецензія бачите ви і ті, кому відкритий ваш щоденник. У компаньйонів — свої.">
         <Field label="Моя оцінка"><StarInput value={s.rating || 0} onChange={(n) => set('rating')(n)} /></Field>
-        <Field label="Моя рецензія"><textarea className="field min-h-[150px] just" value={s.review || ''} onChange={set('review')} placeholder="Що запамʼяталося, що зачепило…" /></Field>
+        <Field label="Моя рецензія"><textarea className="field min-h-[150px] just" value={s.review || ''} onChange={set('review')} placeholder="Що запамʼяталося, що зачепило…" /><VoiceReview value={s.review || ''} onChange={set('review')} title={s.title} onQuote={(q) => !s.quote && set('quote')(q)} /></Field>
         <Field label="Цитата вечора"><textarea className="field min-h-[70px] italic" value={s.quote || ''} onChange={set('quote')} placeholder="Репліка, яку хочеться запамʼятати" /></Field>
       </Block>
 
@@ -302,12 +305,12 @@ function CatalogSuggest({ q, onPick }) {
   if (!list.length) return null
   return (
     <div className="catalog-suggest" role="listbox" aria-label="З афіші спільноти">
-      <div className="ui-label px-3 pt-2">✦ З афіші спільноти</div>
+      <div className="ui-label px-3 pt-2">✦ З афіш театрів і спільноти</div>
       {list.map((c) => (
         <div key={c.title + c.theatre_id} className="px-3 py-2 border-t border-rose/40 first-of-type:border-0">
           <button type="button" className="text-left w-full" onClick={() => { onPick(c, c.dates[0]); setHide(c.title); setList([]) }}>
             <span className="font-display text-velvet text-[18px] leading-tight block">{c.title}</span>
-            <span className="ui-hint block">{[thMap[c.theatre_id]?.name, c.playwright, c.dates.length ? `${c.dates.length} ${c.dates.length === 1 ? 'дата' : c.dates.length < 5 ? 'дати' : 'дат'}` : ''].filter(Boolean).join(' · ')}</span>
+            <span className="ui-hint block">{[thMap[c.theatre_id]?.name, c.playwright, c.actors?.length ? `склад: ${c.actors.length}` : '', c.dates.length ? `${c.dates.length} ${c.dates.length === 1 ? 'дата' : c.dates.length < 5 ? 'дати' : 'дат'}` : ''].filter(Boolean).join(' · ')}</span>
           </button>
           {c.dates.length > 1 && <div className="flex gap-1.5 flex-wrap mt-1.5">{c.dates.slice(0, 5).map((d) => <button type="button" key={d} className="chip !min-h-[30px] !px-2.5 !text-[12.5px]" onClick={() => { onPick(c, d); setHide(c.title); setList([]) }}>{new Date(d).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' })}, {new Date(d).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })}</button>)}</div>}
         </div>

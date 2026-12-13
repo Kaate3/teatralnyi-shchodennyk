@@ -57,6 +57,7 @@ function TheatreEditor({ t, set, save }) {
       <input className="field" placeholder="Назва" value={t.name} onChange={f('name')} aria-label="Назва" />
       <div className="grid grid-cols-2 gap-2"><input className="field" placeholder="Місто" value={t.city} onChange={f('city')} aria-label="Місто" /><input className="field" placeholder="Адреса" value={t.address || ''} onChange={f('address')} aria-label="Адреса" /></div>
       <input className="field" placeholder="Сайт" value={t.website || ''} onChange={f('website')} aria-label="Сайт" />
+      <input className="field" placeholder="Сторінка афіші (для автоматичного репертуару)" value={t.afisha_url || ''} onChange={f('afisha_url')} aria-label="Сторінка афіші" />
       <div className="grid grid-cols-2 gap-2"><input className="field" inputMode="decimal" placeholder="Широта" value={t.lat} onChange={f('lat')} aria-label="Широта" /><input className="field" inputMode="decimal" placeholder="Довгота" value={t.lng} onChange={f('lng')} aria-label="Довгота" /></div>
       <div className="flex gap-2"><button className="btn btn-primary" onClick={save}>Зберегти</button><button className="btn btn-ghost" onClick={() => set(null)}>Скасувати</button></div>
     </div>

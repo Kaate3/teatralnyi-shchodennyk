@@ -1,3 +1,4 @@
+import VoiceReview from './VoiceReview.jsx'
 import React, { useState } from 'react'
 import { useData } from '../App.jsx'
 import { api } from '../lib/store.js'
@@ -56,6 +57,7 @@ export default function RateCard({ item, compact = false }) {
       <div className="font-script text-terra text-[34px] leading-none">{e.rating ? 'Змінити оцінку' : 'Як вам вистава?'}</div>
       <div className="mt-3"><StarInput value={rating} onChange={setRating} /></div>
       <textarea className="field mt-3 min-h-[110px]" value={review} onChange={(x) => setReview(x.target.value)} placeholder="Що запамʼяталося, що зачепило…" aria-label="Моя рецензія" />
+      <VoiceReview value={review} onChange={setReview} title={item?.title} onQuote={(q) => !quote && setQuote(q)} />
       <textarea className="field mt-2 min-h-[56px] italic" value={quote} onChange={(x) => setQuote(x.target.value)} placeholder="Цитата вечора" aria-label="Цитата вечора" />
       <div className="flex gap-2 mt-3 flex-wrap items-center">
         <button className="btn btn-primary" disabled={!rating || state === 'saving'} onClick={() => save({ rating, review, quote })}>{state === 'saving' ? 'Зберігаю…' : 'Зберегти оцінку'}</button>

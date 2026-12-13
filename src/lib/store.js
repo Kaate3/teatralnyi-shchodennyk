@@ -214,6 +214,12 @@ const demo = {
       .sort((a, b) => (!a.next_at) - (!b.next_at) || (a.next_at || '').localeCompare(b.next_at || '') || b.people - a.people || a.title.localeCompare(b.title, 'uk'))
       .slice(0, lim)
   },
+  async polishReview(text) {
+    // у демо — проста локальна чистка: слова-паразити, пробіли, велика літера й крапка
+    let t = text.replace(/\b(ну|типу|короче|як би|ее+|мм+)\b[,]?\s*/gi, '').replace(/\s+([,.!?])/g, '$1').replace(/\s{2,}/g, ' ').trim()
+    t = t.replace(/(^|[.!?]\s+)([а-яіїєґa-z])/g, (m, a, b) => a + b.toUpperCase()); if (!/[.!?…]$/.test(t)) t += '.'
+    return { review: t, quote: '', demo: true }
+  },
   async parseUrl() { throw new Error('У демоверсії сайт театру недоступний: браузер не пускає запити до інших доменів. На справжньому сайті це зробить Edge Function.') },
   async exportData() { return { profile: P(db.me), diary: await demo.diary(), friends: await demo.friends() } },
   async deleteAccount() {
@@ -311,7 +317,7 @@ const remote = {
   async profileByUsername(u) { const r = must(await sb.from('profiles').select(PROFILE_COLS).eq('username', u).maybeSingle()); return r ? (await withAvatars([r]))[0] : null },
   async theatres() { return must(await sb.from('theatres').select('*').order('name')) },
   async saveTheatre(t) {
-    const row = { name: t.name, city: t.city || '', address: t.address || null, website: t.website || null, lat: t.lat ?? null, lng: t.lng ?? null }
+    const row = { name: t.name, city: t.city || '', address: t.address || null, website: t.website || null, lat: t.lat ?? null, lng: t.lng ?? null, ...(t.afisha_url ? { afisha_url: t.afisha_url } : {}) }
     if (t.id) { must(await sb.from('theatres').update(row).eq('id', t.id)); return t.id }
     return must(await sb.from('theatres').insert(row).select('id').single()).id
   },
@@ -408,9 +414,32 @@ const remote = {
     return items.map((it) => ({ ...it, owner: friends.find((f) => f.id === it.entry.user_id) }))
   },
   async catalog(q = '', lim = 40) {
-    const { data, error } = await sb.rpc('catalog', { q: q.trim(), lim })
-    if (error) { console.warn('Афіша недоступна (запустіть 0007_catalog.sql)', error.message); return [] }
-    return (data || []).map((x) => ({ ...x, dates: x.dates || [] }))
+    const [{ data, error }, rep] = await Promise.all([sb.rpc('catalog', { q: q.trim(), lim }), remote.repertoire(q, lim)])
+    if (error) console.warn('Афіша недоступна (запустіть 0007_catalog.sql)', error.message)
+    const list = (data || []).map((x) => ({ ...x, dates: x.dates || [] }))
+    // репертуар театрів доповнює те, що додали люди: склад і дати беремо звідти, якщо їх бракує
+    const key = (x) => x.title.trim().toLowerCase() + '|' + (x.theatre_id || '')
+    const m = new Map(list.map((x) => [key(x), x]))
+    for (const r of rep) {
+      const x = m.get(key(r))
+      if (x) { x.actors = x.actors?.length ? x.actors : r.actors; x.director ||= r.director; x.duration ||= r.duration; x.description ||= r.description; x.poster_url ||= r.poster_url; x.dates = [...new Set([...x.dates, ...r.dates])].sort(); x.next_at = x.dates[0] || x.next_at }
+      else m.set(key(r), r)
+    }
+    return [...m.values()].sort((a, b) => (!a.next_at) - (!b.next_at) || (a.next_at || '').localeCompare(b.next_at || '') || (b.people || 0) - (a.people || 0)).slice(0, lim)
+  },
+  // репертуар із сайтів театрів (таблиця repertoire, 0008_repertoire.sql)
+  async repertoire(q = '', lim = 40) {
+    let r = sb.from('repertoire').select('*').limit(Math.min(lim, 100))
+    if (q.trim()) r = r.ilike('title', `%${q.trim()}%`)
+    const { data, error } = await r
+    if (error) return []
+    const now = new Date().toISOString()
+    return (data || []).map((x) => { const dates = (x.dates || []).filter((d) => d > now).sort(); return { ...x, dates, next_at: dates[0] || null, people: 0, from_theatre: true } })
+  },
+  async polishReview(text, title) {
+    const { data, error } = await sb.functions.invoke('polish-review', { body: { text, title } })
+    if (error || !data || data.error) throw new Error(data?.error || 'Не вдалося відредагувати відгук.')
+    return data
   },
   async parseUrl(url) {
     const { data, error } = await sb.functions.invoke('parse-poster', { body: { url } })
