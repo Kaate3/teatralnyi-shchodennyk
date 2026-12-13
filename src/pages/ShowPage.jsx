@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { useData } from '../App.jsx'
 import { api } from '../lib/store.js'
 import { PHOTO_KINDS } from '../lib/constants.js'
-import { Frame, Poster, Roses, Rule, EmptyStage } from '../components/Ornaments.jsx'
+import { Frame, Poster, Stars, Rule, EmptyStage, fmtRating } from '../components/Ornaments.jsx'
 import { StatusBadge, Avatar, nameOf } from '../components/ShowBits.jsx'
 import Ticket from '../components/Ticket.jsx'
 import RateCard from '../components/RateCard.jsx'
@@ -43,7 +43,7 @@ export function ShowDetail({ item: s, owner, readOnly = false }) {
   return (
     <article ref={ref} className="reveal">
       <div className="paper clip corners mt-3 relative">
-        <div className="hidden lg:block absolute top-0 bottom-0 left-[38%] w-8 -ml-4 pointer-events-none" style={{ background: 'linear-gradient(90deg,transparent,rgba(30,27,22,.10),transparent)' }} />
+        <div className="hidden lg:block absolute top-0 bottom-0 left-[38%] w-8 -ml-4 pointer-events-none" style={{ background: 'linear-gradient(90deg,transparent,rgba(43,34,53,.10),transparent)' }} />
         <div className="grid lg:grid-cols-[38%_62%]">
           <div className="p-5 sm:p-8">
             <Frame className="max-w-[min(62vw,340px)] mx-auto rotate-[-1.5deg]" innerClass="aspect-[2/3]"><Poster show={s} theatre={th?.name} /></Frame>
@@ -86,12 +86,12 @@ export function ShowDetail({ item: s, owner, readOnly = false }) {
               <div className="mb-6"><RateCard key={e.id + (e.rating || 0)} item={s} /></div>
             )}
             {!readOnly && <TogetherHint item={s} />}
-            <div className="lg:columns-2 gap-8 [column-rule:1px_solid_rgba(176,141,87,.35)]">
+            <div className="lg:columns-2 gap-8 [column-rule:1px_solid_rgba(201,162,74,.35)]">
               <section className="break-inside-avoid mb-6">
                 <h2 className="font-script text-[38px] text-terra leading-none">Враження</h2>
                 {reviews.map(([p, r]) => (
                   <div key={p?.id} className="mt-3 break-inside-avoid">
-                    <div className="flex items-center gap-2 flex-wrap"><Avatar p={p} size={26} /><span className="smallcaps text-[17px]">{p?.id === me.id ? 'Мої' : nameOf(p)}</span>{r?.rating ? <><b className="font-display text-terra text-[24px] leading-none">{r.rating}</b><Roses value={r.rating} size={16} /></> : <span className="italic text-ink/50 text-[15px]">без оцінки</span>}</div>
+                    <div className="flex items-center gap-2 flex-wrap"><Avatar p={p} size={26} /><span className="smallcaps text-[17px]">{p?.id === me.id ? 'Мої' : nameOf(p)}</span>{r?.rating ? <><b className="font-display text-terra text-[24px] leading-none">{fmtRating(r.rating)}</b><Stars value={r.rating} size={16} /></> : <span className="italic text-ink/50 text-[15px]">без оцінки</span>}</div>
                     {r?.review ? <p className="just dropcap mt-1 text-[18px]">{r.review}</p> : null}
                   </div>
                 ))}

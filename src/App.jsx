@@ -94,7 +94,7 @@ export default function App() {
         {NAV.map((n) => (
           <a key={n.h} href={'#' + n.h} className={`relative flex flex-col items-center justify-center h-[62px] tab-item ${active === n.h ? 'text-velvet' : 'text-ink/55'}`}>
             {n.accent
-              ? <span className="w-12 h-12 -mt-1 rounded-full text-paper-light grid place-items-center shadow-[0_10px_20px_-8px_rgba(92,26,36,.8)]" style={{ background: 'linear-gradient(180deg,#6e2130,#521722)' }}>{n.icon}</span>
+              ? <span className="w-12 h-12 -mt-1 rounded-full text-paper-light grid place-items-center shadow-[0_10px_20px_-8px_rgba(23,64,61,.8)]" style={{ background: 'linear-gradient(180deg,#e88fa0,#b8506a)', boxShadow: '0 10px 20px -8px rgba(184,80,106,.8), inset 0 0 0 2px rgba(255,243,196,.6)' }}>{n.icon}</span>
               : <span className={`relative grid place-items-center w-11 h-8 rounded-full transition-colors ${active === n.h ? 'bg-velvet/10' : ''}`}>{n.icon}{n.h === 'cabinet' && badge > 0 && <Dot n={badge} />}{n.h === 'home' && toRate > 0 && <Dot n={toRate} />}</span>}
             {!n.accent && <span className="mt-0.5">{n.label}</span>}
           </a>

@@ -1,3 +1,4 @@
+import FairyStage from './FairyStage.jsx'
 import React from 'react'
 import { art } from '../lib/util.js'
 
@@ -26,70 +27,90 @@ export function Fragment({ src, alt = '', torn = false, seed = 3, className = ''
 }
 
 /* Мереживо: справжній візерунок із дірочками, крізь які видно фон */
-export function Lace({ flip = false, className = '', color = '#F3EEE0' }) {
+/* Фестони з перлинками: край сторінки, як у казкової завіси (раніше — мереживо) */
+export function Lace({ flip = false, className = '', color = '#FBF2E7' }) {
   const id = React.useId().replace(/:/g, '')
   return (
-    <svg className={`block w-full h-[46px] ${className}`} style={{ transform: flip ? 'scaleY(-1)' : undefined, filter: 'drop-shadow(0 3px 3px rgba(30,27,22,.25))' }} aria-hidden="true" preserveAspectRatio="none">
+    <svg className={`block w-full h-[34px] ${className}`} style={{ transform: flip ? 'scaleY(-1)' : undefined, filter: 'drop-shadow(0 -3px 4px rgba(15,46,46,.18))' }} aria-hidden="true" preserveAspectRatio="none">
       <defs>
-        <pattern id={`p${id}`} width="64" height="46" patternUnits="userSpaceOnUse">
-          <mask id={`m${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="46">
-            <rect width="64" height="46" fill="#fff" />
-            {[8, 24, 40, 56].map((x) => <circle key={x} cx={x} cy="6" r="2.1" fill="#000" />)}
-            {[0, 16, 32, 48, 64].map((x) => <path key={x} d={`M${x - 4} 13 l4 -3 l4 3 l-4 3z`} fill="#000" />)}
-            {[0, 60, 120, 180, 240, 300].map((a) => <ellipse key={a} cx="32" cy="26.5" rx="1.7" ry="4.2" transform={`rotate(${a} 32 30) translate(0 -1)`} fill="#000" />)}
-            <circle cx="32" cy="30" r="1.6" fill="#000" />
-            <path d="M6 26 q4 -5 8 0 q-4 5 -8 0z M50 26 q4 -5 8 0 q-4 5 -8 0z" fill="#000" />
-            {[0, 64].map((x) => <circle key={x} cx={x} cy="22" r="2.2" fill="#000" />)}
-          </mask>
-          <path mask={`url(#m${id})`} fill={color} d="M0 0 H64 V18 C 64 22, 60 24, 58 26 C 56 34, 50 40, 40 41 C 37 44, 34 45, 32 45 C 30 45, 27 44, 24 41 C 14 40, 8 34, 6 26 C 4 24, 0 22, 0 18 Z" />
-          <path d="M0 3 H64" stroke={color} strokeWidth="1" />
-          {[4, 12, 20, 28, 36, 44, 52, 60].map((x, i) => <circle key={x} cx={x} cy={i < 2 || i > 5 ? 22 + (i < 2 ? i : 7 - i) * 6 : 38 + (i === 3 || i === 4 ? 4 : 0)} r=".9" fill={color} opacity=".0" />)}
+        <pattern id={`p${id}`} width="44" height="34" patternUnits="userSpaceOnUse">
+          <path d="M0 34 V18 A 22 16 0 0 1 44 18 V34 Z" fill={color} />
+          <path d="M0 18 A 22 16 0 0 1 44 18" fill="none" stroke="#C9A24A" strokeWidth="1.2" strokeDasharray="2 3" />
+          <circle cx="0" cy="18" r="2.6" fill="#fff6e6" stroke="#C9A24A" strokeWidth=".8" />
+          <circle cx="44" cy="18" r="2.6" fill="#fff6e6" stroke="#C9A24A" strokeWidth=".8" />
         </pattern>
       </defs>
-      <rect width="100%" height="46" fill={`url(#p${id})`} />
+      <rect width="100%" height="34" fill={`url(#p${id})`} />
     </svg>
   )
 }
-
-/* Тонкий розділювач у дусі друкарських лінійок */
 export const Rule = ({ className = '' }) => (
   <div className={`flex items-center gap-3 text-gold ${className}`} role="separator" aria-hidden="true">
-    <span className="flex-1 h-px bg-current opacity-70" /><span className="font-old text-[13px]">❦</span><span className="flex-1 h-px bg-current opacity-70" />
+    <span className="flex-1 h-px bg-current opacity-70" /><svg viewBox="-10 -10 20 20" width="14" height="14" className="star-ic"><path d="M0 -9 L2.2 -3 L8.6 -2.8 L3.6 1.2 L5.3 7.4 L0 3.8 L-5.3 7.4 L-3.6 1.2 L-8.6 -2.8 L-2.2 -3Z" fill="currentColor" /></svg><span className="flex-1 h-px bg-current opacity-70" />
   </div>
 )
 
-/* Троянда-бал для оцінки */
-export function Rose({ size = 18, filled = true, half = false }) {
+/* Казкова зірка-бал для оцінки. fill — від 0 до 1 (половинки й чверті) */
+const STAR = 'M12 1.8 C 12.6 1.8, 13 2.3, 13.3 3 L 15.2 7.6 L 20.1 8.1 C 21.6 8.3, 22.1 9.9, 21 10.9 L 17.3 14.2 L 18.4 19.1 C 18.7 20.6, 17.2 21.6, 15.9 20.8 L 12 18.3 L 8.1 20.8 C 6.8 21.6, 5.3 20.6, 5.6 19.1 L 6.7 14.2 L 3 10.9 C 1.9 9.9, 2.4 8.3, 3.9 8.1 L 8.8 7.6 L 10.7 3 C 11 2.3, 11.4 1.8, 12 1.8 Z'
+export function Star({ size = 18, fill = 1, glow = false }) {
   const id = React.useId().replace(/:/g, '')
-  const bloom = 'M12 2.6 C 16.4 2.6, 18.8 5.6, 18.3 9 C 17.8 12, 15 13.9, 12 13.9 C 9 13.9, 6.2 12, 5.7 9 C 5.2 5.6, 7.6 2.6, 12 2.6Z'
+  const f = Math.max(0, Math.min(1, fill))
   return (
-    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
-      <defs><clipPath id={id}><rect width="12" height="24" /></clipPath></defs>
-      <path d="M12 21 V13.5" stroke="#5E6B45" strokeWidth="1.4" opacity={filled || half ? 1 : .55} />
-      <path d="M12 17.4 C 8.6 15.4, 6.4 17, 5.4 19 C 8.4 19.4, 10.2 18.6, 12 17.4Z" fill="#8A9A6B" opacity={filled || half ? 1 : .55} />
-      <path d={bloom} fill={filled ? '#C4553F' : 'none'} stroke="#5C1A24" strokeWidth=".9" opacity={filled ? 1 : .7} />
-      {filled && <path d="M9.4 8.4 C 9 6.4, 11 5, 12.6 5.6 C 14.6 6.2, 15 8.4, 13.6 9.4 M10.6 7.6 C 11.4 6.8, 12.8 7, 13 8" fill="none" stroke="#5C1A24" strokeWidth=".8" />}
-      {half && <g clipPath={`url(#${id})`}><path d={bloom} fill="#C4553F" stroke="#5C1A24" strokeWidth=".9" /></g>}
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className={`star-ic ${glow && f ? 'star-glow' : ''}`}>
+      <defs>
+        <linearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff3c4" /><stop offset=".45" stopColor="#f2c94c" /><stop offset="1" stopColor="#c98a1e" /></linearGradient>
+        <clipPath id={`c${id}`}><rect width={24 * f} height="24" /></clipPath>
+      </defs>
+      <path d={STAR} fill="rgba(201,138,30,.10)" stroke="#c9a24a" strokeWidth="1.1" strokeLinejoin="round" opacity=".75" />
+      {f > 0 && <g clipPath={`url(#c${id})`}>
+        <path d={STAR} fill={`url(#g${id})`} stroke="#a8741a" strokeWidth=".9" strokeLinejoin="round" />
+        <path d="M9.2 8.6 L 11.2 4.4" stroke="#fffbe8" strokeWidth="1.1" strokeLinecap="round" opacity=".9" />
+        <circle cx="15.6" cy="11.4" r=".9" fill="#fffbe8" opacity=".85" />
+      </g>}
     </svg>
   )
 }
-export function Roses({ value = 0, size = 16 }) {
-  const v = Math.round(value) / 2
+export const fmtRating = (r) => (r == null || r === '' ? '' : (+r % 1 ? (+r).toFixed(1).replace('.', ',') : String(+r)))
+/* 5 зірок: кожна — 2 бали */
+export function Stars({ value = 0, size = 16 }) {
+  const v = (+value || 0) / 2
   return (
-    <span className="inline-flex items-center align-middle" role="img" aria-label={`Оцінка ${Math.round(value)} з 10`}>
-      {[1, 2, 3, 4, 5].map((i) => <Rose key={i} size={size} filled={v >= i} half={v > i - 1 && v < i} />)}
+    <span className="inline-flex items-center gap-[1px] align-middle" role="img" aria-label={`Оцінка ${fmtRating(value)} з 10`}>
+      {[1, 2, 3, 4, 5].map((i) => <Star key={i} size={size} fill={v - (i - 1)} />)}
     </span>
   )
 }
-export function RoseInput({ value, onChange }) {
+/* Вибір оцінки: 10 зірок на нитках, торкання лівої половини — пів бала. Можна провести пальцем. */
+const HANG = [10, 22, 4, 16, 26, 8, 20, 2, 14, 24]
+export function StarInput({ value = 0, onChange, compact = false }) {
+  const ref = React.useRef(null)
+  const [hover, setHover] = React.useState(null)
+  const drag = React.useRef(false)
+  const at = (x) => {
+    const r = ref.current.getBoundingClientRect()
+    return Math.min(10, Math.max(.5, Math.ceil(((x - r.left) / r.width) * 20) / 2))
+  }
+  const shown = hover ?? value
+  const end = (e) => { if (!drag.current) return; drag.current = false; setHover(null); onChange(at(e.clientX)) }
+  const key = (e) => {
+    const d = { ArrowRight: .5, ArrowUp: .5, ArrowLeft: -.5, ArrowDown: -.5 }[e.key]
+    if (d) { e.preventDefault(); onChange(Math.min(10, Math.max(.5, (value || 0) + d))) }
+  }
   return (
-    <div className="flex flex-wrap items-center gap-1" role="radiogroup" aria-label="Оцінка від 1 до 10">
-      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-        <button key={n} type="button" role="radio" aria-checked={value === n} onClick={() => onChange(value === n ? 0 : n)}
-          className={`w-10 h-12 rounded-xl flex flex-col items-center justify-center transition ${value >= n ? 'bg-[#f1ddd3]' : 'hover:bg-paper-dark'}`}>
-          <Rose size={20} filled={value >= n} /><span className="text-[12px] leading-none text-velvet">{n}</span>
-        </button>
-      ))}
+    <div className={`star-input ${compact ? 'is-compact' : ''}`}>
+      <div ref={ref} className="star-row" role="slider" tabIndex={0} aria-label="Оцінка від 0,5 до 10" aria-valuemin={0.5} aria-valuemax={10} aria-valuenow={value || 0} aria-valuetext={value ? `${fmtRating(value)} з 10` : 'без оцінки'}
+        onKeyDown={key}
+        onPointerDown={(e) => { drag.current = true; e.currentTarget.setPointerCapture?.(e.pointerId); setHover(at(e.clientX)) }}
+        onPointerMove={(e) => { if (drag.current || e.pointerType === 'mouse') setHover(at(e.clientX)) }}
+        onPointerUp={end} onPointerCancel={() => { drag.current = false; setHover(null) }} onPointerLeave={(e) => { if (!drag.current) setHover(null) }}>
+        {HANG.map((h, i) => (
+          <span key={i} className="star-cell" style={{ '--hang': `${compact ? h / 3 : h}px` }}>
+            <span className="star-thread" />
+            <Star size={compact ? 26 : 30} fill={shown - i} glow />
+          </span>
+        ))}
+      </div>
+      <div className="star-read" aria-hidden="true">{shown ? <><b>{fmtRating(shown)}</b><span>/10</span></> : <span className="opacity-60">торкніться зірки</span>}</div>
     </div>
   )
 }
@@ -112,12 +133,12 @@ export function WaxSeal({ text = 'К·В', size = 92, className = '' }) {
   )
 }
 
-export function MaskStamp({ size = 30, color = '#5C1A24' }) {
+export function MaskStamp({ size = 30, color = '#17403D' }) {
   return (
     <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true">
       <circle cx="20" cy="20" r="18" fill="none" stroke={color} strokeWidth="1.5" strokeDasharray="2 1.6" />
       <circle cx="20" cy="20" r="14.5" fill={color} opacity=".88" />
-      <path d="M12 15 C 12 26, 28 26, 28 15 C 24 13, 16 13, 12 15Z" fill="#EFEBDD" />
+      <path d="M12 15 C 12 26, 28 26, 28 15 C 24 13, 16 13, 12 15Z" fill="#FBF2E7" />
       <path d="M15 17.5 q1.6-1.6 3.2 0 M21.8 17.5 q1.6-1.6 3.2 0" stroke={color} strokeWidth="1.1" fill="none" />
       <path d="M16 21 q4 3.6 8 0" stroke={color} strokeWidth="1.2" fill="none" />
     </svg>
@@ -148,14 +169,10 @@ export function Poster({ show, theatre, small = false }) {
 export function EmptyStage({ title = 'Завіса ще не піднялась', text, action }) {
   return (
     <div className="flex flex-col items-center text-center py-8 px-4">
-      <div className="relative w-full max-w-[340px] aspect-[16/10] overflow-hidden clip">
-        <img src={art('hero.jpg')} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ filter: 'sepia(.25) brightness(.9)' }} />
-        <div className="velvet absolute inset-y-0 left-0 w-[46%]" style={{ borderRadius: '0 0 60% 0 / 0 0 22% 0' }} />
-        <div className="velvet absolute inset-y-0 right-0 w-[46%]" style={{ borderRadius: '0 0 0 60% / 0 0 0 22%' }} />
-        <div className="velvet absolute inset-x-0 top-0 h-[18%]" /><div className="fringe absolute inset-x-0 top-[17%]" style={{ height: 14 }} />
-        <div className="absolute inset-x-0 bottom-0 h-[10%]" style={{ background: 'linear-gradient(#6b4a2f,#3e2a18)' }} />
+      <div className="relative w-full max-w-[340px] aspect-[16/10] overflow-hidden clip rounded-[18px]">
+        <FairyStage className="absolute inset-0 w-full h-full" density={.6} seed={5} />
       </div>
-      <h3 className="font-old uppercase text-velvet text-[26px] leading-tight mt-5 [text-wrap:balance]">{title}</h3>
+      <h3 className="font-display text-velvet text-[28px] leading-tight mt-5 [text-wrap:balance]">{title}</h3>
       {text && <p className="mt-2 max-w-sm text-ink/75 italic">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
@@ -167,7 +184,7 @@ export function Heading({ script, title, className = '', align = 'center' }) {
   return (
     <div className={`${align === 'left' ? 'text-left' : 'text-center'} ${className}`}>
       {script && <div className="font-script text-terra text-[40px] leading-[.8] relative z-10 mb-1" style={{ transform: 'rotate(-4deg)' }}>{script}</div>}
-      <h2 className="font-old uppercase text-ink text-[clamp(30px,8.4vw,52px)] leading-[.98] tracking-[-.01em] [text-wrap:balance]">{title}</h2>
+      <h2 className="font-display text-velvet text-[clamp(32px,8.6vw,54px)] leading-[1.02] [text-wrap:balance]">{title}</h2>
     </div>
   )
 }

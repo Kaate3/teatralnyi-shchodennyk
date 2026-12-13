@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { Heading, Roses } from './Ornaments.jsx'
+import { Heading, Stars } from './Ornaments.jsx'
 import { peopleStats } from '../lib/stats.js'
 import { plural } from '../lib/util.js'
 
@@ -23,7 +23,7 @@ export default function PeopleStats({ items, mine = true }) {
       {(fav || dir) && (
         <div className="grid sm:grid-cols-2 gap-3 mt-6">
           {fav && <Card label={mine ? 'Найчастіше ви бачили' : 'Найчастіше на сцені'} name={fav.name} note={`${fav.n} ${plural(fav.n, 'вистава', 'вистави', 'вистав')}`} />}
-          {dir && <Card label="Улюблений режисер" name={dir.name} note={<><Roses value={dir.avg} size={14} /> <span className="ml-1">{dir.avg.toFixed(1)}</span></>} />}
+          {dir && <Card label="Улюблений режисер" name={dir.name} note={<><Stars value={dir.avg} size={14} /> <span className="ml-1">{dir.avg.toFixed(1)}</span></>} />}
         </div>
       )}
       <div className="flex gap-2 justify-center mt-6 flex-wrap" role="tablist">
@@ -43,7 +43,7 @@ export default function PeopleStats({ items, mine = true }) {
               <div className="h-1.5 rounded-full bg-ink/10 mt-1 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-velvet to-terra" style={{ width: `${(x.n / max) * 100}%` }} /></div>
               <div className="ui-hint truncate mt-0.5">{x.shows.map((s) => `«${s.title}»`).join(', ')}</div>
             </div>
-            <span className="text-right whitespace-nowrap">{x.avg ? <><Roses value={x.avg} size={13} /><span className="block ui-hint">{x.avg.toFixed(1)}</span></> : <span className="ui-hint">без оцінки</span>}</span>
+            <span className="text-right whitespace-nowrap">{x.avg ? <><Stars value={x.avg} size={13} /><span className="block ui-hint">{x.avg.toFixed(1)}</span></> : <span className="ui-hint">без оцінки</span>}</span>
           </li>
         ))}
         {list.length > 6 && <li className="text-center"><button className="ui-link" onClick={() => setAll(!all)}>{all ? 'Згорнути' : `Показати всіх (${list.length})`}</button></li>}

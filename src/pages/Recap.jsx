@@ -1,7 +1,8 @@
+import FairyStage from '../components/FairyStage.jsx'
 import React, { useEffect, useRef, useState } from 'react'
 import { useData } from '../App.jsx'
 import { stats, yearsOf } from '../lib/stats.js'
-import { Frame, Poster, Roses, WaxSeal } from '../components/Ornaments.jsx'
+import { Frame, Poster, Stars, WaxSeal, fmtRating } from '../components/Ornaments.jsx'
 import { Avatar, nameOf } from '../components/ShowBits.jsx'
 import Ticket from '../components/Ticket.jsx'
 import { MONTHS_NOM, plural, art, go, ROMAN_YEAR } from '../lib/util.js'
@@ -10,7 +11,8 @@ const MONTH_LOC = ['січні', 'лютому', 'березні', 'квітні
 
 const Slide = ({ bg, dark, children, pos = 'center' }) => (
   <section className="snap-center shrink-0 w-full h-full relative overflow-hidden flex flex-col items-center justify-center text-center px-7"
-    style={{ backgroundImage: bg ? `linear-gradient(${dark ? 'rgba(20,16,12,.45),rgba(20,16,12,.55)' : 'rgba(244,240,228,.55),rgba(244,240,228,.4)'}), url("${art(bg)}")` : undefined, backgroundSize: 'cover', backgroundPosition: pos }}>
+    style={{ backgroundImage: bg && bg !== 'stage' ? `linear-gradient(${dark ? 'rgba(20,16,12,.45),rgba(20,16,12,.55)' : 'rgba(244,240,228,.55),rgba(244,240,228,.4)'}), url("${art(bg)}")` : undefined, backgroundSize: 'cover', backgroundPosition: pos }}>
+    {bg === 'stage' && <FairyStage className="absolute inset-0 w-full h-full" />}
     <div className={`relative max-w-md w-full ${dark ? 'text-[#f7efdc]' : ''}`}>{children}</div>
   </section>
 )
@@ -28,7 +30,7 @@ export default function Recap({ year }) {
   const slides = !n ? [
     <Slide key="e" bg="sky.jpg" dark><div className="font-script text-[44px] leading-none">{year}</div><h1 className="font-display uppercase text-[56px] leading-[.9] mt-2">Завіса ще не піднялась</h1><p className="italic mt-4 text-[19px]">У цьому році ще немає переглянутих вистав.</p></Slide>,
   ] : [
-    <Slide key="cover" bg="hero.jpg" dark pos="50% 45%">
+    <Slide key="cover" bg="stage" dark>
       <div className="font-script text-[40px] leading-none">мій театральний</div>
       <h1 className="font-display uppercase text-[clamp(90px,30vw,150px)] leading-[.85] mt-1 foil foil-anim [filter:drop-shadow(0_3px_10px_rgba(0,0,0,.45))]">{year}</h1>
       <div className="smallcaps tracking-[.2em] text-[16px] mt-4">{nameOf(me)} · @{me.username}</div>
@@ -55,13 +57,13 @@ export default function Recap({ year }) {
       <div className="font-script text-[38px] leading-none">найтеатральніший місяць</div>
       <h2 className="font-display uppercase text-[64px] leading-[.9] mt-2">{MONTHS_NOM[st.busiest[0]]}</h2>
       <p className="text-[19px] mt-2">у {MONTH_LOC[st.busiest[0]]} — {st.busiest[1]} {plural(st.busiest[1], 'вистава', 'вистави', 'вистав')}</p>
-      <div className="mt-8 grid grid-cols-12 gap-1 items-end h-28">{st.months.map((m, k) => <div key={k} className="flex flex-col items-center justify-end h-full"><div className="w-full rounded-[1px]" style={{ height: `${(m.length / maxM) * 100}%`, minHeight: m.length ? 6 : 2, background: k === st.busiest[0] ? '#C4553F' : 'rgba(247,239,220,.75)' }} /><span className="text-[10px] mt-1 opacity-80">{MONTHS_NOM[k].slice(0, 1)}</span></div>)}</div>
+      <div className="mt-8 grid grid-cols-12 gap-1 items-end h-28">{st.months.map((m, k) => <div key={k} className="flex flex-col items-center justify-end h-full"><div className="w-full rounded-[1px]" style={{ height: `${(m.length / maxM) * 100}%`, minHeight: m.length ? 6 : 2, background: k === st.busiest[0] ? '#D0607A' : 'rgba(247,239,220,.75)' }} /><span className="text-[10px] mt-1 opacity-80">{MONTHS_NOM[k].slice(0, 1)}</span></div>)}</div>
     </Slide>,
     st.best && <Slide key="best" bg="sea.jpg">
       <div className="font-script text-terra text-[40px] leading-none">вечір року</div>
       <Frame className="w-[46%] mx-auto mt-4 rotate-[-2deg]" innerClass="aspect-[2/3]"><Poster show={st.best} theatre={thMap[st.best.theatre_id]?.name} /></Frame>
       <h2 className="font-display uppercase text-velvet text-[40px] leading-[.95] mt-5 [text-wrap:balance]">{st.best.title}</h2>
-      <div className="mt-2 flex justify-center items-center gap-2"><b className="font-old text-[28px] text-terra">{st.best.entry.rating}</b><Roses value={st.best.entry.rating} size={22} /></div>
+      <div className="mt-2 flex justify-center items-center gap-2"><b className="font-old text-[28px] text-terra">{fmtRating(st.best.entry.rating)}</b><Stars value={st.best.entry.rating} size={22} /></div>
       <p className="italic mt-1">{thMap[st.best.theatre_id]?.name}</p>
     </Slide>,
     <Slide key="fav" bg="hora.jpg" dark pos="50% 25%">
@@ -82,7 +84,7 @@ export default function Recap({ year }) {
       <blockquote className="font-old italic text-[30px] leading-snug mt-6 text-ink">«{st.quote.entry.quote}»</blockquote>
       <p className="smallcaps text-[16px] mt-4 text-ink/70">{st.quote.title}</p>
     </Slide>,
-    <Slide key="end" bg="hero.jpg" dark pos="40% 45%">
+    <Slide key="end" bg="stage" dark>
       <WaxSeal text="T" size={90} className="mx-auto" />
       <div className="font-script text-[40px] leading-none mt-4">до зустрічі в</div>
       <h2 className="font-display uppercase text-[90px] leading-[.85]">{year + 1}</h2>

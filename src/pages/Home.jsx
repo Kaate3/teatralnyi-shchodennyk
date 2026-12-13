@@ -8,6 +8,7 @@ import Envelope, { Stamp } from '../components/Envelope.jsx'
 import Ticket from '../components/Ticket.jsx'
 import RateCard from '../components/RateCard.jsx'
 import Together from '../components/Together.jsx'
+import FairyStage from '../components/FairyStage.jsx'
 import { stats, yearsOf } from '../lib/stats.js'
 import { needsRating, fmtDate, fmtShort, fmtTime, WEEKDAYS, useNow, useReveal, plural, tiltFor, art, ROMAN_YEAR } from '../lib/util.js'
 
@@ -34,12 +35,11 @@ function Hero() {
   return (
     <section className="relative">
       <div className="relative h-[min(80vh,700px)] min-h-[440px] overflow-hidden">
-        <img src={art('hero.jpg')} alt="Фрагмент «Благовіщення» Леонардо да Вінчі: кипариси, гори й гавань" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: '52% 45%' }} />
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(25,22,16,.10) 0%, rgba(25,22,16,.05) 30%, rgba(25,22,16,.45) 100%)' }} />
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-5 text-[#f7efdc]">
-          <div className="font-script text-[clamp(34px,9vw,48px)] leading-none">Ласкаво просимо до</div>
-          <h1 className="font-display uppercase leading-[.9] text-[clamp(44px,12.4vw,118px)] mt-2 [text-shadow:0_2px_24px_rgba(0,0,0,.3)]">Театрального<br />щоденника</h1>
-          <div className="smallcaps text-[16px] tracking-[.2em] mt-4 opacity-95">@{me.username} · сезон {new Date().getFullYear()}</div>
+        <FairyStage className="absolute inset-0 w-full h-full" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-5 text-[#fff4e2] pt-10">
+          <div className="font-script text-rose text-[clamp(34px,9vw,50px)] leading-none [text-shadow:0_2px_14px_rgba(0,0,0,.45)]" style={{ transform: 'rotate(-4deg)' }}>Ласкаво просимо до</div>
+          <h1 className="font-display leading-[.95] text-[clamp(44px,12vw,108px)] mt-2 fairy-title">Театрального<br />щоденника</h1>
+          <div className="ui-label !text-[#f4dca0] !tracking-[.24em] mt-5">@{me.username} · сезон {new Date().getFullYear()}</div>
         </div>
         <div className="absolute inset-x-0 bottom-[-2px]"><Lace /></div>
       </div>
@@ -55,7 +55,7 @@ function RatePrompt({ now }) {
   return (
     <section className="px-5 pt-8 max-w-2xl mx-auto">
       <div className="font-script text-terra text-[36px] leading-none text-center" style={{ transform: 'rotate(-3deg)' }}>Як пройшла вистава?</div>
-      <p className="ui-hint text-center mt-1">Поставте троянди, поки враження свіжі</p>
+      <p className="ui-hint text-center mt-1">Засвітіть зірки, поки враження свіжі</p>
       <div className="mt-4 space-y-3">{list.map((s) => <RateCard key={s.entry.id} item={s} compact />)}</div>
     </section>
   )
@@ -149,14 +149,14 @@ function NextShow({ show, now }) {
   return (
     <section className="relative overflow-hidden">
       <Lace />
-      <div className="relative" style={{ backgroundImage: `linear-gradient(rgba(236,233,214,.52), rgba(236,233,214,.30)), url("${art('sea.jpg')}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      <div className="relative plaid-rose">
         <div ref={ref} className="reveal px-5 pt-12 pb-20 max-w-4xl mx-auto text-center">
           <div className="smallcaps text-[15px] tracking-[.22em] text-ink/70">наступна вистава</div>
           {!show ? (
             <EmptyStage title="Поки без планів" text="Додайте виставу зі статусом «Заплановано», і тут з’явиться конверт із квитком." action={<a href="#add" className="btn btn-primary">Запланувати вечір</a>} />
           ) : (
             <>
-              <h2 className="font-display uppercase text-velvet text-[clamp(40px,11vw,76px)] leading-[.92] mt-2 [text-wrap:balance]">{show.title}</h2>
+              <h2 className="font-display text-velvet text-[clamp(40px,11vw,76px)] leading-[.98] mt-2 [text-wrap:balance]">{show.title}</h2>
               <div className="grid grid-cols-2 gap-6 mt-8 max-w-xl mx-auto">
                 <div><div className="font-script text-terra text-[44px] leading-none">Коли</div><div className="text-[20px] mt-1">{fmtDate(show.starts_at)}</div><div className="italic text-ink/70">{WEEKDAYS[new Date(show.starts_at).getDay()]}, о {fmtTime(show.starts_at)}</div></div>
                 <div><div className="font-script text-terra text-[44px] leading-none">Де</div><div className="text-[20px] mt-1">{th?.name || 'театр не вказано'}</div><div className="italic text-ink/70">{show.stage || th?.address || ''}</div></div>

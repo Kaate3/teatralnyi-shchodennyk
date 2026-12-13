@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { api, MODE } from '../lib/store.js'
 import { Fragment, Lace, WaxSeal } from '../components/Ornaments.jsx'
+import FairyStage from '../components/FairyStage.jsx'
 import { Avatar } from '../components/ShowBits.jsx'
 import { art } from '../lib/util.js'
 
@@ -22,11 +23,10 @@ export default function Login() {
   return (
     <main className="min-h-screen">
       <div className="relative h-[46vh] min-h-[300px] overflow-hidden">
-        <img src={art('hero.jpg')} alt="" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: '50% 40%' }} />
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(rgba(30,27,22,.15), rgba(30,27,22,.45))' }} />
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4 text-[#f6eedb]">
-          <div className="font-script text-[40px] leading-none">Ласкаво просимо до</div>
-          <h1 className="font-display uppercase text-[clamp(40px,11vw,78px)] leading-[.92] mt-1 [text-shadow:0_2px_18px_rgba(0,0,0,.35)]">Театрального<br />щоденника</h1>
+        <FairyStage className="absolute inset-0 w-full h-full" density={.8} />
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4 text-[#fff4e2] pt-8">
+          <div className="font-script text-rose text-[40px] leading-none [text-shadow:0_2px_14px_rgba(0,0,0,.45)]" style={{ transform: 'rotate(-4deg)' }}>Ласкаво просимо до</div>
+          <h1 className="font-display text-[clamp(40px,11vw,78px)] leading-[.95] mt-1 fairy-title">Театрального<br />щоденника</h1>
         </div>
         <div className="absolute inset-x-0 bottom-[-2px]"><Lace /></div>
       </div>
@@ -34,7 +34,7 @@ export default function Login() {
       <section className="px-5 -mt-2 pb-16 max-w-md mx-auto text-center relative">
         <Fragment src="roses.jpg" torn seed={5} className="absolute -right-6 -top-4 w-28 h-36 rotate-[8deg] hidden min-[420px]:block" />
         <div className="font-script text-terra text-[36px] leading-none mt-6" style={{ transform: 'rotate(-3deg)' }}>Вхід до</div>
-        <h2 className="font-old uppercase text-[40px] leading-none">своєї ложі</h2>
+        <h2 className="font-display text-velvet text-[42px] leading-none">своєї ложі</h2>
         <p className="italic text-ink/70 mt-3">Записуйте вистави, які бачили й хочете побачити, позначайте компаньйонів і дивіться підсумки року.</p>
 
         {state === 'sent' ? (

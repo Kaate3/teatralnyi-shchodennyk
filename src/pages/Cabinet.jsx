@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useData } from '../App.jsx'
 import { api, MODE, validUsername } from '../lib/store.js'
-import { Heading, Frame, Rule, Roses, Poster, EmptyStage, Fragment } from '../components/Ornaments.jsx'
+import { Heading, Frame, Rule, Stars, Poster, EmptyStage, Fragment } from '../components/Ornaments.jsx'
 import { Avatar, nameOf, portraitFor } from '../components/ShowBits.jsx'
 import { stats } from '../lib/stats.js'
 import { fmtDate, plural, art, go } from '../lib/util.js'
@@ -100,14 +100,14 @@ export default function Cabinet() {
 
       <section className="max-w-4xl mx-auto px-5 py-6">
         <Heading script="Мої" title="Найкращі вечори" />
-        {!top.length ? <EmptyStage title="Ще немає оцінок" text="Оцініть переглянуті вистави трояндами, і тут з’явиться ваш особистий п’єдестал." /> : (
+        {!top.length ? <EmptyStage title="Ще немає оцінок" text="Оцініть переглянуті вистави зірками, і тут з’явиться ваш особистий п’єдестал." /> : (
           <div className="mt-8 grid grid-cols-3 gap-4 sm:gap-8 items-end max-w-2xl mx-auto">
             {[top[1], top[0], top[2]].map((s, i) => s ? (
               <a key={s.id} href={`#show-${s.id}`} className="text-center tilt" style={{ transform: `rotate(${[-3, 0, 3][i]}deg)` }}>
                 <div className="font-old text-velvet text-[22px]">{['II', 'I', 'III'][i]}</div>
                 <Frame innerClass="aspect-[2/3]" className={i === 1 ? '' : 'scale-[.9]'}><Poster show={s} theatre={thMap[s.theatre_id]?.name} /></Frame>
                 <div className="mt-2 font-old uppercase text-[14px] leading-tight line-clamp-2">{s.title}</div>
-                <Roses value={s.entry.rating} size={12} />
+                <Stars value={s.entry.rating} size={12} />
               </a>
             ) : <div key={i} />)}
           </div>
@@ -117,7 +117,7 @@ export default function Cabinet() {
       <section className="max-w-3xl mx-auto px-5 py-10">
         <Heading script="Мої" title="Рецензії" />
         {!reviews.length ? <p className="text-center italic text-ink/70 mt-4">Рецензій поки немає. Їх можна написати на сторінці кожної вистави.</p> : (
-          <div className="mt-6 sm:columns-2 gap-8 [column-rule:1px_solid_rgba(30,27,22,.15)]">
+          <div className="mt-6 sm:columns-2 gap-8 [column-rule:1px_solid_rgba(43,34,53,.15)]">
             {reviews.map((s) => (
               <a key={s.id} href={`#show-${s.id}`} className="block break-inside-avoid mb-6">
                 <div className="flex items-baseline justify-between gap-2"><span className="font-old uppercase text-[17px] text-velvet">{s.title}</span><b className="font-old text-terra">{s.entry.rating || ''}</b></div>
@@ -149,7 +149,7 @@ export default function Cabinet() {
           <label className="block"><span className="smallcaps text-[15px] text-sage-deep">Кілька слів про себе</span><textarea className="field mt-1 min-h-[70px]" value={form.bio} onChange={set('bio')} /></label>
           <fieldset>
             <legend className="smallcaps text-[15px] text-sage-deep">Хто бачить мій щоденник</legend>
-            <div className="mt-1 space-y-1.5">{PRIVACY.map(([v, l, d]) => <label key={v} className={`flex gap-3 items-start p-2.5 border cursor-pointer ${form.privacy === v ? 'border-velvet bg-[#f1e4dc]' : 'border-gold/40'}`}><input type="radio" name="privacy" className="mt-1.5 accent-[#5C1A24] w-4 h-4" checked={form.privacy === v} onChange={() => set('privacy')(v)} /><span><b className="font-semibold">{l}</b><span className="block text-[15px] italic text-ink/70">{d}</span></span></label>)}</div>
+            <div className="mt-1 space-y-1.5">{PRIVACY.map(([v, l, d]) => <label key={v} className={`flex gap-3 items-start p-2.5 border cursor-pointer ${form.privacy === v ? 'border-velvet bg-[#fbe6e8]' : 'border-gold/40'}`}><input type="radio" name="privacy" className="mt-1.5 accent-[#17403D] w-4 h-4" checked={form.privacy === v} onChange={() => set('privacy')(v)} /><span><b className="font-semibold">{l}</b><span className="block text-[15px] italic text-ink/70">{d}</span></span></label>)}</div>
           </fieldset>
           <button className="btn btn-primary w-full" onClick={save}>{msg || 'Зберегти'}</button>
           {me.avatar_url && <button className="btn btn-ghost w-full" onClick={async () => { await api.saveProfile({}, null); await reload() }}>Повернути портрет за замовчуванням</button>}
@@ -160,7 +160,7 @@ export default function Cabinet() {
           }}>Завантажити мої дані</button>
           <a href="#privacy" className="block text-center underline text-ink/70 py-1">Як зберігаються мої дані</a>
           {del === null ? <button className="w-full text-center text-terra underline py-2" onClick={() => setDel('')}>Видалити акаунт</button> : (
-            <div className="border border-terra/60 bg-[#f6e3da] p-4 space-y-2">
+            <div className="border border-terra/60 bg-[#fbe6e8] p-4 space-y-2">
               <p className="text-[17px]">Буде видалено профіль, усі ваші записи, оцінки, рецензії, фото й друзів. Це не можна скасувати.</p>
               <label className="block text-[16px]">Щоб підтвердити, введіть свій нік <b>{me.username}</b>:<input className="field mt-1" value={del} onChange={(e) => setDel(e.target.value)} autoCapitalize="off" /></label>
               <div className="flex gap-2"><button className="btn bg-terra text-paper-light flex-1" disabled={del.trim().replace(/^@/, '') !== me.username} onClick={async () => { try { await api.deleteAccount(); go('home') } catch (e) { setMsg(e.message) } }}>Видалити назавжди</button><button className="btn btn-ghost" onClick={() => setDel(null)}>Скасувати</button></div>
@@ -270,10 +270,10 @@ function CalendarLink() {
 
 const CalIcon = () => (
   <svg viewBox="0 0 48 48" width="44" height="44" className="mx-auto" aria-hidden="true">
-    <rect x="6" y="10" width="36" height="32" rx="2" fill="#f7efd9" stroke="#B08D57" strokeWidth="1.6" />
-    <rect x="6" y="10" width="36" height="9" fill="#5C1A24" />
-    <path d="M15 6v8M33 6v8" stroke="#B08D57" strokeWidth="2.4" strokeLinecap="round" />
-    <path d="M16 27c0 6 16 6 16 0-3-1.2-13-1.2-16 0z" fill="#5C1A24" />
+    <rect x="6" y="10" width="36" height="32" rx="2" fill="#f7efd9" stroke="#C9A24A" strokeWidth="1.6" />
+    <rect x="6" y="10" width="36" height="9" fill="#17403D" />
+    <path d="M15 6v8M33 6v8" stroke="#C9A24A" strokeWidth="2.4" strokeLinecap="round" />
+    <path d="M16 27c0 6 16 6 16 0-3-1.2-13-1.2-16 0z" fill="#17403D" />
     <path d="M19 28.5q1.4-1.4 2.8 0M26.2 28.5q1.4-1.4 2.8 0" stroke="#f7efd9" strokeWidth="1" fill="none" />
   </svg>
 )

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useData } from '../App.jsx'
 import { api } from '../lib/store.js'
-import { Heading, Rule, Frame, Poster, EmptyStage } from '../components/Ornaments.jsx'
+import { Heading, Rule, Frame, Poster, EmptyStage, fmtRating } from '../components/Ornaments.jsx'
 import { Avatar, nameOf, StatusBadge } from '../components/ShowBits.jsx'
 import { PeoplePicker } from './ShowForm.jsx'
 import { fmtDate, go, tiltFor } from '../lib/util.js'
@@ -49,7 +49,7 @@ export default function Friends() {
                   <div className="flex items-center gap-2"><Avatar p={it.owner} size={24} /><span className="italic">{nameOf(it.owner)}</span></div>
                   <div className="font-old uppercase text-velvet text-[19px] leading-tight mt-1">{it.title}</div>
                   <div className="text-[15px] text-ink/70">{[thMap[it.theatre_id]?.name, it.starts_at && fmtDate(it.starts_at)].filter(Boolean).join(' · ')}</div>
-                  <div className="mt-1 flex items-center gap-2">{it.entry.status === 'seen' && it.entry.rating ? <span className="font-old text-terra">оцінка {it.entry.rating}</span> : <StatusBadge status={it.entry.status} />}</div>
+                  <div className="mt-1 flex items-center gap-2">{it.entry.status === 'seen' && it.entry.rating ? <span className="font-old text-terra">оцінка {fmtRating(it.entry.rating)}</span> : <StatusBadge status={it.entry.status} />}</div>
                 </div>
               </a>
             </li>

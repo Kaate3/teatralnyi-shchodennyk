@@ -187,13 +187,13 @@ function CalendarView({ list, onOpen }) {
           return (
             <button key={d} disabled={!has} onClick={() => setSel(d)} aria-label={has ? `${d}: ${has.map((s) => s.title).join(', ')}` : String(d)}
               className={`relative aspect-square grid place-items-center text-[17px] ${sel === d ? 'bg-paper-dark' : ''} ${isToday(d) ? 'outline outline-1 outline-terra' : ''}`}>
-              {has ? <span className="relative grid place-items-center" style={{ transform: `rotate(${tiltFor(d, 12)}deg)` }}><MaskStamp size={34} color={has[0].entry.status === 'seen' ? '#5C1A24' : has[0].entry.status === 'planned' ? '#C4553F' : '#5E6B45'} /><span className="absolute -bottom-1 -right-1 text-[11px] smallcaps bg-paper-light rounded-full px-1 leading-4">{d}</span></span> : <span className="text-ink/70">{d}</span>}
+              {has ? <span className="relative grid place-items-center" style={{ transform: `rotate(${tiltFor(d, 12)}deg)` }}><MaskStamp size={34} color={has[0].entry.status === 'seen' ? '#17403D' : has[0].entry.status === 'planned' ? '#D0607A' : '#1F5A52'} /><span className="absolute -bottom-1 -right-1 text-[11px] smallcaps bg-paper-light rounded-full px-1 leading-4">{d}</span></span> : <span className="text-ink/70">{d}</span>}
             </button>
           )
         })}
       </div>
       <div className="flex gap-4 justify-center mt-3 text-[14px] text-ink/70 flex-wrap">
-        <span className="flex items-center gap-1"><MaskStamp size={18} />переглянуто</span><span className="flex items-center gap-1"><MaskStamp size={18} color="#C4553F" />заплановано</span>
+        <span className="flex items-center gap-1"><MaskStamp size={18} />переглянуто</span><span className="flex items-center gap-1"><MaskStamp size={18} color="#D0607A" />заплановано</span>
       </div>
       {daySel && <div className="mt-4 space-y-2">{daySel.map((s) => <Opener key={s.id} item={s} onOpen={onOpen} className="block w-full border-t border-gold/40 pt-2"><span className="font-old uppercase text-velvet text-[18px]">{s.title}</span><span className="block text-[15px] text-ink/70">{fmtTime(s.starts_at)} · {fmtDate(s.starts_at)}</span></Opener>)}</div>}
       {!Object.keys(byDay).length && <p className="text-center italic text-ink/60 mt-4">Цього місяця вистав немає.</p>}
@@ -212,7 +212,7 @@ function MapView({ list }) {
     const map = L.map(el.current, { scrollWheelZoom: false }).setView(pins[0] ? [pins[0].lat, pins[0].lng] : [50.4501, 30.5234], 12)
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, className: 'sepia-tiles', attribution: '© OpenStreetMap' }).addTo(map)
     const ms = pins.map((t) => {
-      const html = `<svg viewBox="0 0 40 52" width="36" height="46"><path d="M20 50 C 8 34, 2 26, 2 18 A18 18 0 1 1 38 18 C 38 26, 32 34, 20 50Z" fill="#5C1A24" stroke="#B08D57" stroke-width="2"/><text x="20" y="24" text-anchor="middle" font-family="Oranienbaum,serif" font-size="16" fill="#F4F0E4">${t.n}</text></svg>`
+      const html = `<svg viewBox="0 0 40 52" width="36" height="46"><path d="M20 50 C 8 34, 2 26, 2 18 A18 18 0 1 1 38 18 C 38 26, 32 34, 20 50Z" fill="#17403D" stroke="#C9A24A" stroke-width="2"/><text x="20" y="24" text-anchor="middle" font-family="Oranienbaum,serif" font-size="16" fill="#FFF8F0">${t.n}</text></svg>`
       const mk = L.marker([t.lat, t.lng], { icon: L.divIcon({ html, className: 'map-pin', iconSize: [36, 46], iconAnchor: [18, 46], popupAnchor: [0, -40] }) }).addTo(map)
       const p = document.createElement('div'); const b = document.createElement('b'); b.textContent = t.name; p.appendChild(b)
       p.appendChild(document.createElement('br')); p.appendChild(document.createTextNode(`${t.address || ''}`)); mk.bindPopup(p); return mk

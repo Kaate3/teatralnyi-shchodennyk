@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { api, validUsername } from '../lib/store.js'
 import { Lace } from '../components/Ornaments.jsx'
+import FairyStage from '../components/FairyStage.jsx'
 import { PRIVACY } from './Cabinet.jsx'
 import { art } from '../lib/util.js'
 
@@ -26,10 +27,10 @@ export default function Welcome({ me, onDone }) {
   return (
     <main className="min-h-screen">
       <div className="relative h-[34vh] min-h-[220px] overflow-hidden">
-        <img src={art('sky.jpg')} alt="" className="absolute inset-0 w-full h-full object-cover" />
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-[#f7efdc] px-4">
-          <div className="font-script text-[42px] leading-none">Ваша перша</div>
-          <h1 className="font-display uppercase text-[clamp(44px,12vw,80px)] leading-[.9]">програмка</h1>
+        <FairyStage className="absolute inset-0 w-full h-full" density={.7} floor={false} />
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-[#fff4e2] px-4 pt-8">
+          <div className="font-script text-rose text-[42px] leading-none" style={{ transform: 'rotate(-4deg)' }}>Ваша перша</div>
+          <h1 className="font-display text-[clamp(44px,12vw,80px)] leading-[.95] fairy-title">програмка</h1>
         </div>
         <div className="absolute inset-x-0 bottom-[-2px]"><Lace /></div>
       </div>
@@ -40,7 +41,7 @@ export default function Welcome({ me, onDone }) {
         <label className="block"><span className="smallcaps text-[15px] text-sage-deep">Місто (необовʼязково)</span><input className="field mt-1" value={f.city} onChange={set('city')} /></label>
         <fieldset>
           <legend className="smallcaps text-[15px] text-sage-deep">Хто бачить мій щоденник</legend>
-          <div className="mt-1 space-y-1.5">{PRIVACY.map(([v, l, d]) => <label key={v} className={`flex gap-3 items-start p-2.5 border cursor-pointer ${f.privacy === v ? 'border-velvet bg-[#f1e4dc]' : 'border-gold/40'}`}><input type="radio" name="pv" className="mt-1.5 accent-[#5C1A24] w-4 h-4" checked={f.privacy === v} onChange={() => set('privacy')(v)} /><span><b className="font-semibold">{l}</b><span className="block text-[15px] italic text-ink/70">{d}</span></span></label>)}</div>
+          <div className="mt-1 space-y-1.5">{PRIVACY.map(([v, l, d]) => <label key={v} className={`flex gap-3 items-start p-2.5 border cursor-pointer ${f.privacy === v ? 'border-velvet bg-[#fbe6e8]' : 'border-gold/40'}`}><input type="radio" name="pv" className="mt-1.5 accent-[#17403D] w-4 h-4" checked={f.privacy === v} onChange={() => set('privacy')(v)} /><span><b className="font-semibold">{l}</b><span className="block text-[15px] italic text-ink/70">{d}</span></span></label>)}</div>
         </fieldset>
         {err && <p className="text-terra text-center">{err}</p>}
         <button className="btn btn-primary w-full" disabled={busy}>{busy ? 'Зберігаю…' : 'Підняти завісу'}</button>

@@ -1,6 +1,6 @@
 import React from 'react'
 import { useData } from '../App.jsx'
-import { Rose, Roses } from './Ornaments.jsx'
+import { Star, Stars, fmtRating } from './Ornaments.jsx'
 import { statusLabel } from '../lib/constants.js'
 import { art } from '../lib/util.js'
 
@@ -32,7 +32,7 @@ export function Ratings({ item, compact = false, owner }) {
         <span key={p?.id || i} className="inline-flex items-center gap-1 whitespace-nowrap">
           {i > 0 && <span className="text-gold mr-0.5">·</span>}
           <span className="italic">{p?.id === me.id ? 'я' : nameOf(p)}</span>
-          {compact ? <><Rose size={14} /><b className="font-old text-velvet">{e.rating}</b></> : <><b className="font-old text-velvet">{e.rating}</b><Roses value={e.rating} size={14} /></>}
+          {compact ? <><Star size={14} /><b className="font-old text-velvet">{fmtRating(e.rating)}</b></> : <><b className="font-old text-velvet">{fmtRating(e.rating)}</b><Stars value={e.rating} size={14} /></>}
         </span>
       ))}
     </span>

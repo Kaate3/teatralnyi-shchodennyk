@@ -3,7 +3,7 @@ import { useData } from '../App.jsx'
 import { api, canUninvite } from '../lib/store.js'
 import { takeInvites } from '../components/Together.jsx'
 import { STATUSES, GENRES, PHOTO_KINDS } from '../lib/constants.js'
-import { Heading, Frame, Poster, RoseInput } from '../components/Ornaments.jsx'
+import { Heading, Frame, Poster, StarInput } from '../components/Ornaments.jsx'
 import { Avatar, nameOf } from '../components/ShowBits.jsx'
 import { toLocalInput, fromLocalInput, go } from '../lib/util.js'
 
@@ -87,8 +87,8 @@ export default function ShowForm({ id }) {
         </div>
         {parse.state === 'ok' && <p className="mt-3 text-sage-deep italic">{parse.msg}</p>}
         {parse.state === 'fail' && (
-          <div className="mt-3 border border-terra/50 bg-[#f6e3da] p-4 flex gap-3 items-start">
-            <svg viewBox="0 0 40 40" width="40" height="40" className="shrink-0" aria-hidden="true"><path d="M8 10 C 8 28, 32 28, 32 10 C 26 7, 14 7, 8 10Z" fill="#5C1A24" /><path d="M13 15 q2.5 2 5 0 M22 15 q2.5 2 5 0" stroke="#F4F0E4" strokeWidth="1.4" fill="none" /><path d="M15 23 q5 -4 10 0" stroke="#F4F0E4" strokeWidth="1.4" fill="none" /></svg>
+          <div className="mt-3 border border-terra/50 bg-[#fbe6e8] p-4 flex gap-3 items-start">
+            <svg viewBox="0 0 40 40" width="40" height="40" className="shrink-0" aria-hidden="true"><path d="M8 10 C 8 28, 32 28, 32 10 C 26 7, 14 7, 8 10Z" fill="#17403D" /><path d="M13 15 q2.5 2 5 0 M22 15 q2.5 2 5 0" stroke="#FFF8F0" strokeWidth="1.4" fill="none" /><path d="M15 23 q5 -4 10 0" stroke="#FFF8F0" strokeWidth="1.4" fill="none" /></svg>
             <div><div className="font-script text-[30px] text-velvet leading-none">Афіша не відгукнулася</div><p className="text-[16px] mt-1">{parse.msg}</p><p className="text-[16px] italic mt-1">Нічого страшного — заповніть поля нижче вручну, посилання збережеться.</p></div>
           </div>
         )}
@@ -129,7 +129,7 @@ export default function ShowForm({ id }) {
       </>}
 
       <Block title="Мої враження" hint="Ваші оцінка й рецензія бачите ви і ті, кому відкритий ваш щоденник. У компаньйонів — свої.">
-        <Field label="Моя оцінка"><RoseInput value={s.rating || 0} onChange={(n) => set('rating')(n)} /></Field>
+        <Field label="Моя оцінка"><StarInput value={s.rating || 0} onChange={(n) => set('rating')(n)} /></Field>
         <Field label="Моя рецензія"><textarea className="field min-h-[150px] just" value={s.review || ''} onChange={set('review')} placeholder="Що запамʼяталося, що зачепило…" /></Field>
         <Field label="Цитата вечора"><textarea className="field min-h-[70px] italic" value={s.quote || ''} onChange={set('quote')} placeholder="Репліка, яку хочеться запамʼятати" /></Field>
       </Block>

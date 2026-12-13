@@ -53,13 +53,13 @@ function seed() {
   add({ id: 's2', title: 'Лісова пісня', theatre_id: 'th-opera', stage: 'Головна зала', starts_at: at(-75, 18), playwright: 'Леся Українка', actors: ['Соломія Дорош', 'Тарас Мельничук'], genres: ['балет', 'класика'], created_by: O },
     [[O, { rating: 10, review: 'Мавка, яка ніби не торкається сцени.', price: '600' }], [K, { invite_state: 'accepted', invited_by: O, rating: 10, review: 'Плакала на фіналі.', quote: 'Я в серці маю те, що не вмирає.', seat_row: 'бельетаж, 2', seat_number: '5', price: '600' }]])
   add({ id: 's3', title: 'Гамлет', theatre_id: 'th-livyi', starts_at: at(-120), playwright: 'Вільям Шекспір', actors: ['Остап Ланевич', 'Тарас Мельничук'], genres: ['трагедія', 'класика'], created_by: K },
-    [[K, { rating: 8, review: 'Сучасний, нервовий Гамлет. Мінімалістична сцена працює.', quote: 'Бути чи не бути — ось питання.', seat_row: '4', seat_number: '8', price: '400' }]])
+    [[K, { rating: 8.5, review: 'Сучасний, нервовий Гамлет. Мінімалістична сцена працює.', quote: 'Бути чи не бути — ось питання.', seat_row: '4', seat_number: '8', price: '400' }]])
   add({ id: 's4', title: 'Наталка Полтавка', theatre_id: 'th-opera', stage: 'Головна зала', starts_at: at(6), playwright: 'Іван Котляревський', genres: ['опера', 'класика'], created_by: K },
     [[K, { status: 'planned', seat_row: '11', seat_number: '3', price: '550' }], [O, { status: 'planned', invite_state: 'pending', invited_by: K }]])
   add({ id: 's5', title: 'Чайка', theatre_id: 'th-podil', starts_at: at(34), playwright: 'Антон Чехов', genres: ['драма', 'класика'], created_by: K }, [[K, { status: 'planned' }]])
   add({ id: 's6', title: 'Тартюф', theatre_id: 'th-molodyi', starts_at: '', playwright: 'Мольєр', genres: ['комедія', 'класика'], created_by: K }, [[K, { status: 'wish' }]])
   add({ id: 's7', title: 'Листи, які не відправили', theatre_id: 'th-dykyi', stage: 'Мала сцена', starts_at: at(-15, 20), actors: ['Ірина Вербицька'], genres: ['моновистава', 'сучасна драматургія'], created_by: K },
-    [[K, { rating: 9, review: 'Одна актриса, стіл і сто листів. Сиділа не дихаючи.', quote: 'Найважче — дописати постскриптум.', price: '350' }]])
+    [[K, { rating: 9.5, review: 'Одна актриса, стіл і сто листів. Сиділа не дихаючи.', quote: 'Найважче — дописати постскриптум.', price: '350' }]])
   add({ id: 's8', title: 'Енеїда', theatre_id: 'th-franko', starts_at: at(-200), playwright: 'Іван Котляревський', actors: ['Остап Ланевич'], genres: ['мюзикл', 'комедія'], created_by: K },
     [[K, { rating: 8, price: '500' }], [O, { invite_state: 'accepted', invited_by: K, rating: 9 }]])
   add({ id: 's9', title: 'Кайдашева сімʼя', theatre_id: 'th-franko', starts_at: at(19), playwright: 'Іван Нечуй-Левицький', genres: ['комедія', 'класика'], created_by: M },
@@ -236,7 +236,7 @@ async function itemsFromEntries(entries) {
   const byId = Object.fromEntries(shows.map((s) => [s.id, { ...s, starts_at: s.starts_at || '', poster_url: s.poster_path ? urls[s.poster_path] : s.poster_url || '' }]))
   return entries.filter((e) => byId[e.show_id]).map((e) => ({
     ...byId[e.show_id],
-    entry: { ...e, price: e.price ?? '' },
+    entry: { ...e, price: e.price ?? '', rating: e.rating == null ? null : +e.rating },
     people: all.filter((x) => x.show_id === e.show_id && x.user_id !== e.user_id).map((x) => ({ profile: x.profile, entry: x })),
     photos: photos.filter((p) => p.show_id === e.show_id).map((p) => ({ ...p, url: urls[p.path] })),
   }))
