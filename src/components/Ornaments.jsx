@@ -86,7 +86,7 @@ export function RoseInput({ value, onChange }) {
     <div className="flex flex-wrap items-center gap-1" role="radiogroup" aria-label="Оцінка від 1 до 10">
       {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
         <button key={n} type="button" role="radio" aria-checked={value === n} onClick={() => onChange(value === n ? 0 : n)}
-          className={`w-10 h-12 flex flex-col items-center justify-center transition ${value >= n ? 'bg-[#f1ddd3]' : 'hover:bg-paper-dark'}`}>
+          className={`w-10 h-12 rounded-xl flex flex-col items-center justify-center transition ${value >= n ? 'bg-[#f1ddd3]' : 'hover:bg-paper-dark'}`}>
           <Rose size={20} filled={value >= n} /><span className="text-[12px] leading-none text-velvet">{n}</span>
         </button>
       ))}

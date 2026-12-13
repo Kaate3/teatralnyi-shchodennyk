@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { api, MODE } from './lib/store.js'
-import { useHash, go } from './lib/util.js'
+import { useHash, go, needsRating } from './lib/util.js'
 import Home from './pages/Home.jsx'
 import Shows from './pages/Shows.jsx'
 import ShowPage from './pages/ShowPage.jsx'
@@ -69,31 +69,34 @@ export default function App() {
   else page = <Home />
   const active = hash.startsWith('view-') || hash.startsWith('show-') || hash === 'theatres' ? 'shows' : hash.startsWith('edit-') ? 'add' : hash.startsWith('u-') ? 'friends' : hash.startsWith('recap') ? 'home' : hash
   const badge = data.invitations.length + data.friends.incoming.length
+  const toRate = data.items.filter((i) => needsRating(i)).length
 
   if (hash.startsWith('recap')) return <Ctx.Provider value={ctx}>{page}</Ctx.Provider>
   return (
     <Ctx.Provider value={ctx}>
       {curtain && <Curtain onDone={curtainDone} />}
-      <header className="sticky top-0 z-40 bg-[#f1ecdf]/92 backdrop-blur-[3px] border-b border-ink/15" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-        <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-3 text-velvet">
+      <header className="sticky top-0 z-40 px-3 pt-2" style={{ paddingTop: 'max(8px, env(safe-area-inset-top))' }}>
+        <div className="glass max-w-6xl mx-auto h-14 pl-5 pr-2 rounded-full flex items-center justify-between gap-3 text-velvet">
           <a href="#home" className="flex items-baseline gap-2">
-            <span className="font-script text-[28px] leading-none">Teatro</span>
-            <span className="smallcaps text-[16px] text-ink hidden min-[380px]:inline">театральний щоденник</span>
+            <span className="font-script text-[30px] leading-none">Teatro</span>
+            <span className="ui-label hidden min-[380px]:inline !text-[11px]">театральний щоденник</span>
           </a>
           <nav className="hidden md:flex gap-1" aria-label="Розділи">
-            {NAV.map((n) => <a key={n.h} href={'#' + n.h} className={`relative px-3 py-2 smallcaps text-[16px] ${active === n.h ? 'text-velvet border-b border-velvet' : 'text-ink/70 hover:text-velvet'}`}>{n.label}{n.h === 'cabinet' && badge > 0 && <Dot n={badge} />}</a>)}
+            {NAV.map((n) => <a key={n.h} href={'#' + n.h} className={`nav-pill ${active === n.h ? 'on' : ''}`}>{n.label}{n.h === 'cabinet' && badge > 0 && <Dot n={badge} />}{n.h === 'home' && toRate > 0 && <Dot n={toRate} />}</a>)}
           </nav>
-          <a href="#cabinet" className="md:hidden relative" aria-label="Мій кабінет"><Avatar p={data.me} size={36} />{badge > 0 && <Dot n={badge} />}</a>
+          <a href="#cabinet" className="md:hidden relative" aria-label="Мій кабінет"><Avatar p={data.me} size={40} />{badge > 0 && <Dot n={badge} />}</a>
         </div>
       </header>
       {MODE === 'demo' && <DemoBar />}
-      <main className="pb-6">{page}</main>
-      <footer className="text-center pb-28 md:pb-10 pt-6 text-ink/60 italic"><div className="font-script text-[32px] text-velvet not-italic">Finita la commedia</div>до наступної вистави<div className="not-italic mt-2"><a href="#privacy" className="underline text-[15px]">Конфіденційність</a></div></footer>
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-paper-light/95 border-t border-gold/40 grid grid-cols-5" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} aria-label="Розділи">
+      <main key={hash.startsWith('view-') ? 'shows' : hash} className="pb-6 page-in">{page}</main>
+      <footer className="text-center pb-32 md:pb-10 pt-6 text-ink/60"><div className="font-script text-[32px] text-velvet">Finita la commedia</div><span className="ui-hint">до наступної вистави</span><div className="mt-2"><a href="#privacy" className="ui-link">Конфіденційність</a></div></footer>
+      <nav className="md:hidden fixed inset-x-3 z-40 glass rounded-[28px] grid grid-cols-5 px-1" style={{ bottom: 'max(10px, env(safe-area-inset-bottom))' }} aria-label="Розділи">
         {NAV.map((n) => (
-          <a key={n.h} href={'#' + n.h} className={`relative flex flex-col items-center justify-center h-16 text-[12px] ${active === n.h ? 'text-velvet' : 'text-ink/60'}`}>
-            <span className={n.accent ? 'w-11 h-11 -mt-5 rounded-full bg-velvet text-paper-light grid place-items-center shadow-lg ring-4 ring-paper-light' : 'relative'}>{n.icon}{n.h === 'cabinet' && badge > 0 && <Dot n={badge} />}</span>
-            <span className={n.accent ? 'mt-0.5' : ''}>{n.label}</span>
+          <a key={n.h} href={'#' + n.h} className={`relative flex flex-col items-center justify-center h-[62px] tab-item ${active === n.h ? 'text-velvet' : 'text-ink/55'}`}>
+            {n.accent
+              ? <span className="w-12 h-12 -mt-1 rounded-full text-paper-light grid place-items-center shadow-[0_10px_20px_-8px_rgba(92,26,36,.8)]" style={{ background: 'linear-gradient(180deg,#6e2130,#521722)' }}>{n.icon}</span>
+              : <span className={`relative grid place-items-center w-11 h-8 rounded-full transition-colors ${active === n.h ? 'bg-velvet/10' : ''}`}>{n.icon}{n.h === 'cabinet' && badge > 0 && <Dot n={badge} />}{n.h === 'home' && toRate > 0 && <Dot n={toRate} />}</span>}
+            {!n.accent && <span className="mt-0.5">{n.label}</span>}
           </a>
         ))}
       </nav>
@@ -101,12 +104,12 @@ export default function App() {
   )
 }
 
-const Dot = ({ n }) => <span className="absolute -top-1 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-terra text-paper-light text-[11px] leading-[18px] text-center font-body not-italic">{n}</span>
+const Dot = ({ n }) => <span className="absolute -top-1 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-terra text-paper-light text-[10.5px] font-ui font-bold leading-[18px] text-center not-italic shadow">{n}</span>
 
 function DemoBar() {
   const { reload, me } = useData()
   return (
-    <div className="bg-[#e6dcc2] text-[15px] text-ink/80 text-center px-4 py-1.5 border-b border-gold/30">
+    <div className="ui-hint text-center px-4 pt-2">
       Демоверсія з вигаданими користувачами. Ви увійшли як @{me.username}.{' '}
       <button className="underline text-velvet" onClick={async () => { await api.reset(); await reload(); go('home') }}>Скинути приклади</button>
     </div>

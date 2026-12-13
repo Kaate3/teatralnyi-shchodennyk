@@ -5,7 +5,8 @@ import { PHOTO_KINDS } from '../lib/constants.js'
 import { Frame, Poster, Roses, Rule, EmptyStage } from '../components/Ornaments.jsx'
 import { StatusBadge, Avatar, nameOf } from '../components/ShowBits.jsx'
 import Ticket from '../components/Ticket.jsx'
-import { fmtDate, fmtTime, WEEKDAYS, tiltFor, go, useReveal, googleCalUrl } from '../lib/util.js'
+import RateCard from '../components/RateCard.jsx'
+import { fmtDate, fmtTime, WEEKDAYS, tiltFor, go, useReveal, googleCalUrl, showEnd } from '../lib/util.js'
 
 export default function ShowPage({ id }) {
   const { items } = useData()
@@ -26,6 +27,7 @@ export function ShowDetail({ item: s, owner, readOnly = false }) {
   const pending = (s.people || []).filter((p) => p.entry.invite_state === 'pending')
   const del = async () => { await api.removeFromDiary(s.id); await reload(); go('shows') }
   const e = s.entry
+  const creator = s.created_by === me.id ? me : (s.people || []).find((p) => p.profile?.id === s.created_by)?.profile
   const facts = [
     ['Де', [th?.name, s.stage, s.city || th?.city].filter(Boolean).join(', ')],
     ['Коли', s.starts_at ? `${WEEKDAYS[new Date(s.starts_at).getDay()]}, ${fmtDate(s.starts_at)}, ${fmtTime(s.starts_at)}` : 'ще не визначено'],
@@ -77,6 +79,9 @@ export function ShowDetail({ item: s, owner, readOnly = false }) {
             <h1 className="font-display uppercase text-velvet text-[clamp(42px,11vw,76px)] leading-[.92] mt-1 [text-wrap:balance]">{s.title}</h1>
             {s.playwright && <div className="font-old italic text-[19px] text-ink/75 mt-2">Автор п’єси — {s.playwright}</div>}
             <Rule className="my-5" />
+            {!readOnly && (e.status === 'seen' || (showEnd(s) && showEnd(s) < Date.now())) && e.status !== 'wish' && (
+              <div className="mb-6"><RateCard key={e.id + (e.rating || 0)} item={s} /></div>
+            )}
             <div className="lg:columns-2 gap-8 [column-rule:1px_solid_rgba(176,141,87,.35)]">
               <section className="break-inside-avoid mb-6">
                 <h2 className="font-script text-[38px] text-terra leading-none">Враження</h2>
@@ -122,9 +127,12 @@ export function ShowDetail({ item: s, owner, readOnly = false }) {
         </section>
       )}
 
+      {!readOnly && s.created_by !== me.id && (
+        <p className="ui-hint text-center mt-10">Назву, дату, театр і склад змінює той, хто додав виставу{creator ? <> — {nameOf(creator)}</> : null}.</p>
+      )}
       {!readOnly && (
-        <div className="flex gap-3 justify-center mt-10 flex-wrap">
-          <a className="btn btn-primary" href={`#edit-${s.id}`}>Редагувати</a>
+        <div className="flex gap-3 justify-center mt-4 flex-wrap">
+          <a className="btn btn-primary" href={`#edit-${s.id}`}>{s.created_by === me.id ? 'Редагувати виставу' : 'Моє місце, нотатки й фото'}</a>
           {!ask ? <button className="btn btn-ghost" onClick={() => setAsk(true)}>Прибрати зі щоденника</button> : (
             <span className="flex items-center gap-2 flex-wrap justify-center"><span className="italic">Прибрати з мого щоденника?</span><button className="btn bg-terra text-paper-light" onClick={del}>Так</button><button className="btn btn-ghost" onClick={() => setAsk(false)}>Ні</button></span>
           )}

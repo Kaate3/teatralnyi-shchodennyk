@@ -82,8 +82,23 @@ function minutes(d?: string | null) {
   return 150
 }
 const eventId = (entryId: string) => 'td' + entryId.replace(/-/g, '') // base32hex: 0-9, a-v
+const rateId = (entryId: string) => 'tr' + entryId.replace(/-/g, '')  // нагадування «оцініть виставу»
 
-type Entry = { id: string; user_id: string; status: string; invite_state: string; seat_row: string | null; seat_number: string | null; price: number | null; show_id: string }
+// Через годину після кінця вистави — коротка подія з нагадуванням одразу: «Як вам вистава?»
+function rateBody(s: Record<string, any>, appUrl: string) {
+  const at = new Date(new Date(s.starts_at).getTime() + (minutes(s.duration) + 60) * 60000)
+  return {
+    summary: `⭐ Оцініть «${s.title}»`,
+    description: ['Як вам вистава? Поставте троянди, поки враження свіжі.', appUrl && `${appUrl}#show-${s.id}`].filter(Boolean).join('\n'),
+    start: { dateTime: at.toISOString(), timeZone: TZ },
+    end: { dateTime: new Date(at.getTime() + 15 * 60000).toISOString(), timeZone: TZ },
+    colorId: '5', transparency: 'transparent', status: 'confirmed',
+    reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 0 }] },
+    source: appUrl ? { title: 'Театральний щоденник', url: `${appUrl}#show-${s.id}` } : undefined,
+  }
+}
+
+type Entry = { id: string; user_id: string; status: string; invite_state: string; rating: number | null; seat_row: string | null; seat_number: string | null; price: number | null; show_id: string }
 function eventBody(e: Entry, s: Record<string, any>, th: Record<string, any> | null, appUrl: string) {
   const start = new Date(s.starts_at)
   const end = new Date(start.getTime() + minutes(s.duration) * 60000)
@@ -134,9 +149,19 @@ async function syncEntries(db: SupabaseClient, userId: string, entryIds: string[
     const path = `/calendars/${cal}/events/${eventId(id)}`
     const active = e && s?.starts_at && ['owner', 'accepted'].includes(e.invite_state)
     const want = active && (e!.status === 'planned' || e!.status === 'seen')
-    if (!want) { // запис прибрали, це вішліст або дати немає — прибираємо подію
+    const ratePath = `/calendars/${cal}/events/${rateId(id)}`
+    if (!want) { // запис прибрали, це вішліст або дати немає — прибираємо події
       const r = await g(path, { method: 'DELETE' }); if (r.ok) done++
+      await g(ratePath, { method: 'DELETE' })
       continue
+    }
+    // нагадування оцінити: поки оцінки немає; коли оцінили — прибираємо
+    if (e!.rating) await g(ratePath, { method: 'DELETE' })
+    else {
+      const rb = rateBody(s, appUrl)
+      const rp = await g(ratePath, { method: 'PUT', body: JSON.stringify(rb) })
+      if (!rp.ok && new Date(rb.start.dateTime).getTime() > Date.now())
+        await g(`/calendars/${cal}/events`, { method: 'POST', body: JSON.stringify({ ...rb, id: rateId(id) }) })
     }
     const th = (theatres || []).find((t: any) => t.id === s.theatre_id) || null
     const body = eventBody(e!, s, th, appUrl)

@@ -6,51 +6,25 @@ import { ROMAN_YEAR } from '../lib/util.js'
   Вступ (раз за сеанс):
   1) темна зала, прожектор, золотий пил; у світлі — конверт-запрошення;
   2) печатка ламається, клапан відкидається, запрошення виїжджає;
-  3) оксамитова завіса розходиться «італійськими» драпуваннями вгору й у боки,
+  3) оксамитова завіса плавно розходиться в боки, збираючись у складки,
      ламбрекен піднімається — і за нею вже сам щоденник.
 */
-
-const N = 28
-// Точки краю лівої половини завіси (у % від екрана). Закрита: правий край і низ;
-// піднята: дуга від верхнього внутрішнього кута до зовнішнього боку (як підвʼязана тасьмою).
-function edge(open) {
-  const W = 52, pts = []
-  for (let i = 0; i <= N; i++) {
-    const t = i / N
-    if (!open) {
-      const L = 100 + W, s = t * L
-      pts.push(s <= 100 ? [W, s] : [W - (s - 100), 100])
-    } else {
-      const p0 = [W, 0], p1 = [W * 0.2, 30], p2 = [0, 64]
-      const u = 1 - t
-      pts.push([u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]])
-    }
-  }
-  return pts
-}
-const poly = (pts, mirror) => `polygon(${mirror ? '100%' : '0%'} 0%, ${pts.map(([x, y]) => `${(mirror ? 100 - x : x).toFixed(2)}% ${y.toFixed(2)}%`).join(', ')})`
 
 export default function Curtain({ onDone }) {
   const [phase, setPhase] = useState('enter') // enter → open → part → done
   const reduce = useMemo(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches, [])
   const year = new Date().getFullYear()
 
-  const clips = useMemo(() => ({
-    lc: poly(edge(false), false), lo: poly(edge(true), false),
-    rc: poly(edge(false), true), ro: poly(edge(true), true),
-  }), [])
-
   useEffect(() => { if (reduce) { const t = setTimeout(onDone, 300); return () => clearTimeout(t) } }, [reduce, onDone])
   useEffect(() => {
     if (reduce) return
-    const next = { enter: ['open', 2000], open: ['part', 1900], part: ['done', 2600] }[phase]
+    const next = { enter: ['open', 1500], open: ['part', 1700], part: ['done', 2100] }[phase]
     if (!next) { onDone(); return }
     const t = setTimeout(() => setPhase(next[0]), next[1])
     return () => clearTimeout(t)
   }, [phase, reduce, onDone])
 
   const advance = useCallback(() => setPhase((p) => (p === 'enter' ? 'open' : p === 'open' ? 'part' : p)), [])
-  const parted = phase === 'part' || phase === 'done'
 
   const dust = useMemo(() => Array.from({ length: 26 }, (_, i) => {
     let s = (i + 3) * 7919; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280)
@@ -60,18 +34,10 @@ export default function Curtain({ onDone }) {
   if (reduce) return <div className="stage-intro" style={{ background: '#2a070d', transition: 'opacity .3s', opacity: 0 }} />
 
   return (
-    <div className={`stage-intro phase-${phase}`} onClick={advance} role="presentation">
-      {/* дві половини завіси */}
-      {[['l', clips.lc, clips.lo], ['r', clips.rc, clips.ro]].map(([side, c, o]) => (
-        <div key={side} className={`drape drape-${side}`} style={{ clipPath: parted ? o : c, WebkitClipPath: parted ? o : c }}>
-          <div className="velvet absolute inset-0" />
-          <div className="drape-sheen" />
-          <div className="drape-gather" />
-        </div>
-      ))}
-      {/* підвʼязки з китицями */}
-      <Tassel className="tassel tassel-l" />
-      <Tassel className="tassel tassel-r" />
+    <div className={`stage-intro phase-${phase} ${phase === 'done' ? 'phase-part' : ''}`} onClick={advance} role="presentation">
+      {/* дві половини завіси: розходяться в боки й збираються в складки */}
+      <div className="drape drape-l"><div className="velvet absolute inset-0" /><div className="drape-sheen" /><div className="drape-gather" /></div>
+      <div className="drape drape-r"><div className="velvet absolute inset-0" /><div className="drape-sheen" /><div className="drape-gather" /></div>
 
       {/* ламбрекен */}
       <div className="pelmet">
@@ -110,18 +76,5 @@ export default function Curtain({ onDone }) {
         </button>
       </div>
     </div>
-  )
-}
-
-function Tassel({ className }) {
-  return (
-    <svg viewBox="0 0 40 120" className={className} aria-hidden="true">
-      <defs><linearGradient id="ts-g" x1="0" x2="1"><stop offset="0" stopColor="#7a5a2c" /><stop offset=".45" stopColor="#f0dcae" /><stop offset="1" stopColor="#8d6a37" /></linearGradient></defs>
-      <path d="M20 0 C 14 20, 26 34, 20 54" stroke="url(#ts-g)" strokeWidth="3" fill="none" />
-      <circle cx="20" cy="60" r="7" fill="url(#ts-g)" />
-      <path d="M14 66 Q20 62 26 66 L30 106 Q20 112 10 106Z" fill="url(#ts-g)" />
-      {[13, 16, 19, 22, 25, 28].map((x) => <path key={x} d={`M${x} 70 L${x + (x - 20) * 0.15} 106`} stroke="#6b4e24" strokeWidth=".6" opacity=".55" />)}
-      <path d="M11 72 H29" stroke="#6b4e24" strokeWidth="1" opacity=".5" />
-    </svg>
   )
 }

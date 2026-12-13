@@ -10,8 +10,11 @@ const BLANK = { title: '', theatre_id: '', stage: '', city: '', starts_at: '', s
 const ENTRY = ['status', 'rating', 'review', 'quote', 'seat_row', 'seat_number', 'price', 'companions_text']
 
 export default function ShowForm({ id }) {
-  const { items, me, reload } = useData()
+  const { items, me, reload, thMap } = useData()
   const existing = id && items.find((x) => x.id === id)
+  // назву, дату, театр і склад змінює лише автор вистави; інші — свій статус, оцінку, місце й фото
+  const canEditShow = !existing || !existing.created_by || existing.created_by === me.id
+  const creator = existing && (existing.people || []).find((p) => p.profile?.id === existing.created_by)?.profile
   const [s, setS] = useState(() => existing ? { ...BLANK, ...existing, ...Object.fromEntries(ENTRY.map((k) => [k, existing.entry[k] ?? BLANK[k]])) } : { ...BLANK, city: me.city || '' })
   const [invites, setInvites] = useState([])          // нові компаньйони (профілі)
   const [uninvite, setUninvite] = useState([])        // скасовані запрошення (id)
@@ -59,8 +62,22 @@ export default function ShowForm({ id }) {
 
   return (
     <form onSubmit={save} className="max-w-3xl mx-auto px-4 pt-8">
-      <Heading script={existing ? 'Редагуємо' : 'Новий вечір'} title={existing ? existing.title : 'Нова вистава'} />
+      <Heading script={existing ? (canEditShow ? 'Редагуємо' : 'Мої нотатки') : 'Новий вечір'} title={existing ? existing.title : 'Нова вистава'} />
 
+      {!canEditShow && (
+        <Block title="Вистава" hint={`Назву, дату, театр, постер і склад змінює той, хто додав виставу${creator ? ` — ${nameOf(creator)}` : ''}. Тут — лише ваше.`}>
+          <div className="grid grid-cols-[72px_minmax(0,1fr)] gap-4 items-center">
+            <div className="aspect-[2/3] rounded-lg overflow-hidden shadow-md"><Poster show={existing} small /></div>
+            <div>
+              <div className="font-display uppercase text-velvet text-[26px] leading-none">{existing.title}</div>
+              <div className="ui-label mt-1">{[thMap[existing.theatre_id]?.name, existing.starts_at && new Date(existing.starts_at).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })].filter(Boolean).join(' · ')}</div>
+            </div>
+          </div>
+          <Field label="Мій статус"><div className="flex gap-2 flex-wrap">{STATUSES.map((x) => <button type="button" key={x.id} className={`chip ${s.status === x.id ? 'on' : ''}`} onClick={() => set('status')(x.id)}>{x.label}</button>)}</div></Field>
+        </Block>
+      )}
+
+      {canEditShow && <>
       {/* автопідтягування */}
       <Block title="Афіша театру" hint="Вставте посилання на сторінку вистави — я спробую заповнити поля самостійно.">
         <div className="flex gap-2 flex-col min-[480px]:flex-row">
@@ -85,7 +102,7 @@ export default function ShowForm({ id }) {
           <Field label="Дата й час"><input className="field" type="datetime-local" value={toLocalInput(s.starts_at)} onChange={(e) => set('starts_at')(fromLocalInput(e.target.value))} /></Field>
           <Field label="Тривалість"><input className="field" value={s.duration} onChange={set('duration')} placeholder="2 год 30 хв" /></Field>
         </div>
-        <Field label="Статус"><div className="flex gap-2 flex-wrap">{STATUSES.map((x) => <button type="button" key={x.id} className={`chip ${s.status === x.id ? 'on' : ''}`} onClick={() => set('status')(x.id)}>{x.label}</button>)}</div></Field>
+        <Field label="Статус" ><p className="ui-hint -mt-0.5 mb-1.5">«Переглянуто» стане й у ваших компаньйонів.</p><div className="flex gap-2 flex-wrap">{STATUSES.map((x) => <button type="button" key={x.id} className={`chip ${s.status === x.id ? 'on' : ''}`} onClick={() => set('status')(x.id)}>{x.label}</button>)}</div></Field>
       </Block>
 
       <Block title="Постер">
@@ -108,6 +125,7 @@ export default function ShowForm({ id }) {
         <Field label="Жанри"><div className="flex gap-2 flex-wrap">{GENRES.map((g) => <button type="button" key={g} className={`chip ${s.genres.includes(g) ? 'on' : ''}`} onClick={() => toggle('genres', g)}>{g}</button>)}</div></Field>
         <Field label="Опис"><textarea className="field min-h-[90px]" value={s.description} onChange={set('description')} /></Field>
       </Block>
+      </>}
 
       <Block title="Мої враження" hint="Ваші оцінка й рецензія бачите ви і ті, кому відкритий ваш щоденник. У компаньйонів — свої.">
         <Field label="Моя оцінка"><RoseInput value={s.rating || 0} onChange={(n) => set('rating')(n)} /></Field>
@@ -153,7 +171,7 @@ export default function ShowForm({ id }) {
       </Block>
 
       {err && <p className="text-terra text-center mt-4">{err}</p>}
-      <div className="sticky bottom-[72px] md:bottom-4 z-30 mt-6 flex gap-3 justify-center bg-paper/90 py-3 backdrop-blur-[2px]">
+      <div className="sticky bottom-[88px] md:bottom-4 z-30 mt-6 flex gap-3 justify-center glass rounded-full py-2.5 px-3 w-fit mx-auto">
         <button className="btn btn-primary min-w-[160px]" disabled={busy}>{busy ? 'Зберігаю…' : 'Зберегти'}</button>
         <button type="button" className="btn btn-ghost" onClick={() => history.back()}>Скасувати</button>
       </div>

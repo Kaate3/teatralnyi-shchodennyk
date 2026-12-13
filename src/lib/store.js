@@ -32,7 +32,7 @@ export async function compressImage(file, max = 1000, q = 0.82) {
 const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k] === '' ? null : o[k] ?? null]))
 
 /* ═════════════════════════ ДЕМО ═════════════════════════ */
-const LS = 'teatr-diary-v2'
+const LS = 'teatr-diary-v3'
 const DAY = 864e5
 const at = (days, h = 19) => { const d = new Date(Date.now() + days * DAY); d.setHours(h, 0, 0, 0); return d.toISOString() }
 
@@ -66,6 +66,8 @@ function seed() {
     [[M, { status: 'planned' }], [K, { status: 'planned', invite_state: 'pending', invited_by: M }]])
   add({ id: 's10', title: 'Мадам Баттерфляй', theatre_id: 'th-opera', starts_at: at(-9), playwright: 'Джакомо Пуччіні', genres: ['опера'], created_by: O },
     [[O, { rating: 9, review: 'Друга дія — суцільні мурашки.' }]])
+  add({ id: 's11', title: 'Тіні забутих предків', theatre_id: 'th-lesya', starts_at: at(-1, 19), playwright: 'Михайло Коцюбинський', duration: '2 год', genres: ['драма', 'класика'], created_by: O },
+    [[O, { status: 'planned', seat_row: '5', seat_number: '7' }], [K, { status: 'planned', invite_state: 'accepted', invited_by: O, seat_row: '5', seat_number: '8', price: '500' }]])
   return {
     profiles, me: K, loggedIn: false, theatres: SEED_THEATRES, shows, entries, photos: [],
     friendships: [{ requester: K, addressee: O, accepted: true }, { requester: M, addressee: K, accepted: false }],
@@ -87,6 +89,16 @@ function buildItem(e) {
   const people = db.entries.filter((x) => x.show_id === s.id && x.user_id !== e.user_id && x.invite_state !== 'declined' && visibleEntry(x)).map((x) => ({ profile: P(x.user_id), entry: x }))
   return { ...s, entry: e, people, photos: db.photos.filter((p) => p.show_id === s.id) }
 }
+
+// так само, як тригер у базі (0005_shared_status.sql): «Переглянуто» в одного — у всіх учасників
+function shareSeen(showId) {
+  const seen = db.entries.some((e) => e.show_id === showId && e.status === 'seen' && ['owner', 'accepted'].includes(e.invite_state))
+  if (!seen) return
+  db.entries = db.entries.map((e) => e.show_id !== showId ? e
+    : e.invite_state === 'pending' ? { ...e, status: 'seen', invite_state: 'accepted' }
+    : ['owner', 'accepted'].includes(e.invite_state) && e.status === 'planned' ? { ...e, status: 'seen' } : e)
+}
+const ENTRY_PATCH = ['status', 'rating', 'review', 'quote']
 
 const demo = {
   async session() { return db.loggedIn ? { user: { id: db.me } } : null },
@@ -117,14 +129,21 @@ const demo = {
     return db.entries.filter((e) => e.user_id === db.me && e.invite_state === 'pending').map((e) => ({ ...buildItem(e), inviter: P(e.invited_by) }))
   },
   async respondInvite(entryId, accept) {
-    db.entries = db.entries.map((e) => e.id === entryId ? { ...e, invite_state: accept ? 'accepted' : 'declined' } : e); persist()
+    db.entries = db.entries.map((e) => e.id === entryId ? { ...e, invite_state: accept ? 'accepted' : 'declined' } : e)
+    const e = db.entries.find((x) => x.id === entryId); if (accept && e) shareSeen(e.show_id)
+    persist()
+  },
+  async updateEntry(entryId, patch) {
+    const e = db.entries.find((x) => x.id === entryId && x.user_id === db.me); if (!e) throw new Error('Запис не знайдено.')
+    Object.assign(e, pick({ ...e, ...patch }, ENTRY_PATCH)); shareSeen(e.show_id); persist()
   },
   async saveShow({ show, entry, inviteIds = [], uninviteIds = [], posterFile, newPhotos = [], removedPhotoIds = [] }) {
     const id = show.id || uid()
     const prev = db.shows.find((s) => s.id === id)
     let poster_url = show.poster_url
     if (posterFile) poster_url = (await compressImage(posterFile, 900)).dataUrl
-    db.shows = [...db.shows.filter((s) => s.id !== id), { ...(prev || { created_by: db.me }), ...pick(show, SHOW_FIELDS), actors: show.actors || [], genres: show.genres || [], poster_url, id }]
+    // назву, дату, театр і склад змінює лише автор вистави
+    if (!prev || prev.created_by === db.me) db.shows = [...db.shows.filter((s) => s.id !== id), { ...(prev || { created_by: db.me }), ...pick(show, SHOW_FIELDS), actors: show.actors || [], genres: show.genres || [], poster_url, id }]
     const mine = db.entries.find((e) => e.show_id === id && e.user_id === db.me)
     const data = { ...pick(entry, ENTRY_FIELDS), status: entry.status || 'planned' }
     if (mine) db.entries = db.entries.map((e) => e === mine ? { ...e, ...data } : e)
@@ -133,6 +152,7 @@ const demo = {
     const past = data.status === 'seen' || (show.starts_at && new Date(show.starts_at) < new Date())
     for (const u of inviteIds) if (!db.entries.some((e) => e.show_id === id && e.user_id === u)) db.entries.push({ id: uid(), show_id: id, user_id: u, status: past ? 'seen' : data.status, invite_state: past ? 'accepted' : 'pending', invited_by: db.me })
     db.entries = db.entries.filter((e) => !(e.show_id === id && uninviteIds.includes(e.user_id) && e.invited_by === db.me && canUninvite(e)))
+    shareSeen(id)
     db.photos = db.photos.filter((p) => !(removedPhotoIds.includes(p.id) && p.user_id === db.me))
     for (const p of newPhotos) db.photos.push({ id: uid(), show_id: id, user_id: db.me, kind: p.kind, url: (await compressImage(p.file, 900, .78)).dataUrl })
     persist(); return id
@@ -275,6 +295,10 @@ const remote = {
     return items.map((it) => ({ ...it, inviter: inv.find((p) => p.id === it.entry.invited_by) }))
   },
   async respondInvite(entryId, accept) { must(await sb.from('entries').update({ invite_state: accept ? 'accepted' : 'declined' }).eq('id', entryId)); calSync({ entry_ids: [entryId] }) },
+  async updateEntry(entryId, patch) {
+    must(await sb.from('entries').update(pick(patch, ENTRY_PATCH.filter((k) => k in patch))).eq('id', entryId).eq('user_id', await meId()))
+    calSync({ entry_ids: [entryId] })
+  },
   async saveShow({ show, entry, inviteIds = [], uninviteIds = [], posterFile, newPhotos = [], removedPhotoIds = [] }) {
     const me = await meId()
     const row = pick(show, SHOW_FIELDS); row.starts_at = show.starts_at || null
@@ -283,7 +307,9 @@ const remote = {
     else if (!show.poster_url) { row.poster_url = null; row.poster_path = null }
     else delete row.poster_url
     let id = show.id
-    if (id) must(await sb.from('shows').update(row).eq('id', id))
+    // назву, дату, театр і склад змінює лише автор вистави (так само перевіряє база)
+    if (id && show.created_by && show.created_by !== me) { /* лише власний запис і фото */ }
+    else if (id) must(await sb.from('shows').update(row).eq('id', id))
     else id = must(await sb.from('shows').insert({ ...row, created_by: me }).select('id').single()).id
     const e = pick(entry, ENTRY_FIELDS); e.status = entry.status || 'planned'; e.price = entry.price === '' || entry.price == null ? null : Number(entry.price)
     if (entry.id) must(await sb.from('entries').update(e).eq('id', entry.id))

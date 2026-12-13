@@ -6,8 +6,9 @@ import { Ratings, Avatar, nameOf } from '../components/ShowBits.jsx'
 import MonthCounter from '../components/MonthCounter.jsx'
 import Envelope, { Stamp } from '../components/Envelope.jsx'
 import Ticket from '../components/Ticket.jsx'
+import RateCard from '../components/RateCard.jsx'
 import { stats, yearsOf } from '../lib/stats.js'
-import { fmtDate, fmtShort, fmtTime, WEEKDAYS, useNow, useReveal, plural, tiltFor, art, ROMAN_YEAR } from '../lib/util.js'
+import { needsRating, fmtDate, fmtShort, fmtTime, WEEKDAYS, useNow, useReveal, plural, tiltFor, art, ROMAN_YEAR } from '../lib/util.js'
 
 export default function Home() {
   const { items, invitations } = useData()
@@ -17,6 +18,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <RatePrompt now={now} />
       {invitations.length > 0 && <Invitations />}
       <Season />
       <NextShow show={next} now={now} />
@@ -39,6 +41,20 @@ function Hero() {
         </div>
         <div className="absolute inset-x-0 bottom-[-2px]"><Lace /></div>
       </div>
+    </section>
+  )
+}
+
+/* Через годину після вистави: «Як пройшла вистава?» — оцінка одним дотиком */
+function RatePrompt({ now }) {
+  const { items } = useData()
+  const list = useMemo(() => items.filter((s) => needsRating(s, now)).sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at)), [items, now])
+  if (!list.length) return null
+  return (
+    <section className="px-5 pt-8 max-w-2xl mx-auto">
+      <div className="font-script text-terra text-[36px] leading-none text-center" style={{ transform: 'rotate(-3deg)' }}>Як пройшла вистава?</div>
+      <p className="ui-hint text-center mt-1">Поставте троянди, поки враження свіжі</p>
+      <div className="mt-4 space-y-3">{list.map((s) => <RateCard key={s.entry.id} item={s} compact />)}</div>
     </section>
   )
 }

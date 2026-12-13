@@ -84,3 +84,13 @@ export function googleCalUrl(show, theatre) {
   const q = new URLSearchParams({ action: 'TEMPLATE', text: `🎭 ${show.title}`, dates: `${z(a)}/${z(b)}`, details, location: [theatre?.name, theatre?.address].filter(Boolean).join(', '), ctz: 'Europe/Kyiv' })
   return `https://calendar.google.com/calendar/render?${q}`
 }
+
+// Кінець вистави (початок + тривалість) і чи час просити оцінку:
+// через годину після кінця, поки оцінки немає, протягом трьох тижнів
+export const showEnd = (show) => (show.starts_at ? new Date(new Date(show.starts_at).getTime() + durationMin(show.duration) * 60000) : null)
+export function needsRating(item, now = Date.now()) {
+  const e = item.entry, end = showEnd(item)
+  if (!e || e.rating || !end || !['planned', 'seen'].includes(e.status)) return false
+  const t = end.getTime() + 36e5
+  return t <= now && now - t < 21 * 864e5
+}
