@@ -103,7 +103,7 @@ export default function Recap({ year }) {
   })
 
   return (
-    <div className="fixed inset-0 bg-ink z-50 flex flex-col" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+    <div className="fixed inset-0 bg-[#071d1d] z-50 flex flex-col" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
       <div className="flex gap-1 px-3 pt-3" aria-hidden="true">{slides.map((_, i) => <span key={i} className={`flex-1 h-[3px] rounded-full ${i <= idx ? 'bg-[#f7efdc]' : 'bg-[#f7efdc]/30'}`} />)}</div>
       <div className="flex items-center justify-between px-3 py-2 text-[#f7efdc]">
         <span className="smallcaps text-[15px]">підсумок {ROMAN_YEAR(year)}</span>

@@ -81,7 +81,7 @@ export default function Profile({ username }) {
       )}
 
       {open && (
-        <div className="fixed inset-0 z-50 bg-ink/50 overflow-y-auto" role="dialog" aria-label={open.title} onClick={() => setOpen(null)}>
+        <div className="fixed inset-0 z-50 bg-black/60 overflow-y-auto" role="dialog" aria-label={open.title} onClick={() => setOpen(null)}>
           <div className="max-w-5xl mx-auto px-3 py-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-end"><button className="btn btn-primary" onClick={() => setOpen(null)}>Закрити</button></div>
             <ShowDetail item={open} owner={p} readOnly />

@@ -3,15 +3,16 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
+      // кольори — CSS-змінні: на темній сцені світлий текст, на «реквізиті» (.light-surface) — темний
       colors: {
-        paper: { DEFAULT: '#FBF2E7', light: '#FFF8F0', dark: '#F3E3D6' },
-        sage: { DEFAULT: '#4F8F80', deep: '#1F5A52' },
-        velvet: '#17403D',
+        paper: { DEFAULT: 'rgb(var(--c-paper) / <alpha-value>)', light: 'rgb(var(--c-paper-l) / <alpha-value>)', dark: 'rgb(var(--c-paper-d) / <alpha-value>)' },
+        sage: { DEFAULT: 'rgb(var(--c-sage) / <alpha-value>)', deep: 'rgb(var(--c-sage-d) / <alpha-value>)' },
+        velvet: 'rgb(var(--c-velvet) / <alpha-value>)',
         rose: { DEFAULT: '#F2B8C0', light: '#FBE1E4', deep: '#B8506A' },
         night: '#0F2E2E',
-        terra: '#D0607A',
-        ink: '#2B2235',
-        gold: { DEFAULT: '#C9A24A', light: '#EBD08E' },
+        terra: 'rgb(var(--c-terra) / <alpha-value>)',
+        ink: 'rgb(var(--c-ink) / <alpha-value>)',
+        gold: { DEFAULT: 'rgb(var(--c-gold) / <alpha-value>)', light: 'rgb(var(--c-gold-l) / <alpha-value>)' },
       },
       fontFamily: {
         ui: ['Manrope', 'system-ui', 'sans-serif'],

@@ -78,6 +78,31 @@ export default function FairyStage({ className = '', density = 1, curtains = tru
   )
 }
 
+/* Гірлянда зірок і місяців на нитках під шапкою кожної сторінки */
+export function StarGarland({ seed = 3 }) {
+  const id = React.useId().replace(/:/g, '')
+  const hangs = useMemo(() => {
+    const r = rng(seed)
+    return Array.from({ length: 22 }, (_, i) => ({ x: 20 + i * 55 + r() * 25, len: 14 + r() * 90, size: 5 + r() * 6, moon: r() < .18, delay: -r() * 6, dur: 5 + r() * 4 }))
+  }, [seed])
+  return (
+    <div className="garland" aria-hidden="true">
+      <svg viewBox="0 0 1240 150" preserveAspectRatio="xMidYMin slice">
+        <defs><linearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff3c4" /><stop offset=".45" stopColor="#f2c94c" /><stop offset="1" stopColor="#b5781a" /></linearGradient>
+          <filter id={`f${id}`} x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
+        {hangs.map((h, i) => (
+          <g key={i} className="fs-hang" style={{ transformOrigin: `${h.x}px 0px`, animationDelay: `${h.delay}s`, animationDuration: `${h.dur}s` }}>
+            <line x1={h.x} y1="0" x2={h.x} y2={h.len} stroke="#e9cf8e" strokeOpacity=".45" />
+            <g transform={`translate(${h.x} ${h.len + h.size})`} filter={`url(#f${id})`}>
+              {h.moon ? <path d={`M${h.size * .3} ${-h.size * 1.2} A ${h.size * 1.2} ${h.size * 1.2} 0 1 0 ${h.size * .3} ${h.size * 1.2} A ${h.size * 1.6} ${h.size * 1.6} 0 0 1 ${h.size * .3} ${-h.size * 1.2} Z`} fill={`url(#g${id})`} /> : <path d={starD(h.size)} fill={`url(#g${id})`} />}
+            </g>
+          </g>
+        ))}
+      </svg>
+    </div>
+  )
+}
+
 /* Атласна завіса з золотим підхватом: окремий шар, щоб на вузькому екрані не обрізалася */
 function Drape({ className }) {
   const id = React.useId().replace(/:/g, '')

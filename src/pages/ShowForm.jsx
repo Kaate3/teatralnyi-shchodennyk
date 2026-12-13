@@ -89,7 +89,7 @@ export default function ShowForm({ id }) {
         </div>
         {parse.state === 'ok' && <p className="mt-3 text-sage-deep italic">{parse.msg}</p>}
         {parse.state === 'fail' && (
-          <div className="mt-3 border border-terra/50 bg-[#fbe6e8] p-4 flex gap-3 items-start">
+          <div className="mt-3 border border-terra/50 bg-[rgba(242,160,180,.12)] rounded-2xl p-4 flex gap-3 items-start">
             <svg viewBox="0 0 40 40" width="40" height="40" className="shrink-0" aria-hidden="true"><path d="M8 10 C 8 28, 32 28, 32 10 C 26 7, 14 7, 8 10Z" fill="#17403D" /><path d="M13 15 q2.5 2 5 0 M22 15 q2.5 2 5 0" stroke="#FFF8F0" strokeWidth="1.4" fill="none" /><path d="M15 23 q5 -4 10 0" stroke="#FFF8F0" strokeWidth="1.4" fill="none" /></svg>
             <div><div className="font-script text-[30px] text-velvet leading-none">Афіша не відгукнулася</div><p className="text-[16px] mt-1">{parse.msg}</p><p className="text-[16px] italic mt-1">Нічого страшного — заповніть поля нижче вручну, посилання збережеться.</p></div>
           </div>

@@ -398,3 +398,106 @@ body {
 .fs-drape { width: clamp(44px, 15%, 300px); }
 @media (min-width: 768px) { .fs-drape { width: clamp(90px, 20%, 300px); } }
 .catalog-suggest { margin-top: -6px; border-radius: 16px; background: #fffaf5; border: 1px solid rgba(242,184,192,.8); box-shadow: 0 16px 30px -20px rgba(15,46,46,.5); overflow: hidden; padding-bottom: 4px; }
+
+/* ═════════════════════════ НІЧНА ЧАРІВНА СЦЕНА ═════════════════════════
+   Увесь сайт — темний смарагдовий оксамит із блискітками й зірками на нитках,
+   рожевий атлас і золото. Світлі лише «реквізити»: квитки, конверти, програмки, полароїди. */
+:root {
+  --c-ink: 246 233 214; --c-velvet: 248 214 218; --c-terra: 242 160 180; --c-sage: 158 205 190; --c-sage-d: 226 196 120;
+  --c-gold: 217 184 102; --c-gold-l: 240 214 150; --c-paper: 13 46 45; --c-paper-l: 20 60 58; --c-paper-d: 8 32 32;
+  --paper: #0d2e2d; --paper2: #123a38; --ink: #F6E9D6; --velvet-text: #F8D6DA;
+  color-scheme: dark;
+}
+.light-surface, .rt-wrap, .lux-env, .invite-card, .polaroid, .programme, .catalog-suggest .light-surface {
+  --c-ink: 43 34 53; --c-velvet: 23 64 61; --c-terra: 184 80 106; --c-sage: 79 143 128; --c-sage-d: 31 90 82;
+  --c-gold: 201 162 74; --c-gold-l: 235 208 142; --c-paper: 251 242 231; --c-paper-l: 255 248 240; --c-paper-d: 243 227 214;
+  color: rgb(var(--c-ink)); color-scheme: light;
+}
+body {
+  color: rgb(var(--c-ink));
+  background-color: #0a2726;
+  background-image:
+    var(--paper-img, none),
+    radial-gradient(1100px 700px at 50% -10%, rgba(255,214,150,.16), transparent 60%),
+    radial-gradient(900px 600px at 0% 60%, rgba(242,160,180,.10), transparent 60%),
+    radial-gradient(900px 600px at 100% 90%, rgba(242,160,180,.08), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.22) 0, rgba(95,179,166,.07) 34px, rgba(159,224,210,.05) 44px, rgba(0,0,0,.22) 88px),
+    linear-gradient(180deg, #0b2b2c, #0f3836 45%, #0a2526);
+  background-size: 420px 420px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-attachment: scroll, fixed, fixed, fixed, fixed, fixed;
+}
+::selection { background: rgba(242,160,180,.45); }
+
+/* панелі — оксамитові скриньки з золотою облямівкою */
+.paper { background-color: rgba(10,38,37,.72); background-image: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,0) 40%); }
+.paper.clip { border-radius: 22px; border: 1px solid rgba(217,184,102,.38);
+  box-shadow: inset 0 0 0 4px rgba(10,38,37,.6), inset 0 0 0 5px rgba(217,184,102,.16), 0 30px 60px -30px rgba(0,0,0,.8), 0 0 40px -20px rgba(242,160,180,.18);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.programme { background: #fbf2e7 linear-gradient(180deg, #fff8f0, #f6e6d6); }
+.clip { box-shadow: 0 20px 34px -18px rgba(0,0,0,.75), 0 2px 4px rgba(0,0,0,.3); }
+
+/* заголовки: рожевий рукопис + золота фольга */
+.foil-title { background: linear-gradient(100deg, #c98a1e 0%, #fff3c4 30%, #e7b955 52%, #fff6d6 70%, #c98a1e 100%); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(255,200,120,.25)); animation: foil 7s ease-in-out infinite; }
+.font-script.text-terra { text-shadow: 0 0 18px rgba(242,160,180,.35); }
+
+/* кнопки */
+.btn-primary { background: linear-gradient(180deg, #f8cdd3 0%, #e99aa8 55%, #d47f8d 100%); color: #3a1424;
+  box-shadow: 0 12px 26px -12px rgba(242,140,165,.7), inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 0 1px rgba(255,236,180,.7), 0 0 0 1px rgba(201,138,30,.55); }
+@media (hover:hover) { .btn-primary:hover { box-shadow: 0 16px 30px -12px rgba(242,140,165,.85), 0 0 0 4px rgba(242,184,192,.18), inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 0 1px rgba(255,236,180,.8), 0 0 0 1px rgba(201,138,30,.7); } }
+.btn-ghost { color: #f6e3c0; background: rgba(10,38,37,.55); border: 1px solid rgba(217,184,102,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.btn-ghost:hover { background: rgba(217,184,102,.12); border-color: rgba(240,214,150,.9); }
+.btn-rose { background: linear-gradient(180deg, #f8cdd3, #e48f9f); color: #3a1424; box-shadow: inset 0 0 0 1px rgba(255,236,180,.7), 0 10px 24px -12px rgba(242,140,165,.7); }
+.btn:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid #f2a0b4; }
+
+/* поля, чипи, підписи */
+.field { background: rgba(6,28,28,.7); border: 1px solid rgba(217,184,102,.38); color: #f6e9d6; }
+.field::placeholder { color: rgba(246,233,214,.42); }
+.field:focus { background: rgba(6,28,28,.85); border-color: #f2a0b4; box-shadow: 0 0 0 4px rgba(242,160,180,.18); }
+select.field option { background: #0d2e2d; color: #f6e9d6; }
+.chip { color: #f0d696; background: rgba(10,38,37,.55); border: 1px solid rgba(217,184,102,.45); }
+.chip.on { background: linear-gradient(180deg, #f8cdd3, #e48f9f); color: #3a1424; border-color: rgba(255,236,180,.8); }
+.ui-label { color: rgba(240,214,150,.85); }
+.ui-hint { color: rgba(246,233,214,.66); }
+.ui-link { color: #f6b6c4; }
+.smallcaps { letter-spacing: .06em; }
+
+/* навігація: темне скло із золотом */
+.glass { background: rgba(8,32,32,.72); border: 1px solid rgba(217,184,102,.35) !important; color: #f6e9d6;
+  box-shadow: 0 18px 40px -20px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.06); }
+.nav-pill { color: rgba(246,233,214,.75); }
+.nav-pill:hover { color: #fff; background: rgba(242,160,180,.12); }
+.nav-pill.on { color: #3a1424; background: linear-gradient(180deg, #f8cdd3, #e48f9f); box-shadow: inset 0 0 0 1px rgba(255,236,180,.8); }
+
+/* картки оцінки, підказки */
+.rate-card, .rate-panel { background: rgba(10,38,37,.72); border: 1px solid rgba(217,184,102,.38); box-shadow: 0 24px 44px -26px rgba(0,0,0,.8); }
+.star-read { color: #f6e3c0; }
+.catalog-suggest { background: #0d2e2d; border-color: rgba(217,184,102,.45); }
+
+/* рамка постера: золото з рожевою облямівкою */
+.gold-frame { padding: 7px; border-radius: 4px; background: linear-gradient(135deg, #fff0c0 0%, #c98a1e 25%, #fff3c4 50%, #a8741a 75%, #f2d27a 100%);
+  box-shadow: 0 22px 40px -18px rgba(0,0,0,.85), 0 0 30px -10px rgba(255,214,140,.35); }
+.gold-frame > .inner { box-shadow: inset 0 0 0 2px #7a5414, inset 0 0 0 5px #f6c6cc; background: #0b2b2c; }
+
+/* «Наступна вистава» — рожева атласна завіса */
+.plaid-rose { background-color: #e9a3ae;
+  background-image:
+    radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,.25), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(140,50,70,.22) 0, rgba(255,230,232,.18) 50px, rgba(140,50,70,.22) 100px); }
+.plaid-rose { --c-ink: 58 20 36; --c-velvet: 23 64 61; --c-terra: 120 30 60; --c-sage-d: 23 64 61; color: rgb(var(--c-ink)); }
+
+/* фестони між розділами — під колір сцени, з золотими перлинками */
+.lace-fill { fill: #0b2b2c; }
+
+/* лічильник, таблиці, дрібниці */
+.countdown > div { background: rgba(255,248,240,.9) !important; }
+hr, .border-ink\/10 { border-color: rgba(217,184,102,.22) !important; }
+
+/* гірлянда зірок під шапкою на кожній сторінці */
+.garland { position: absolute; left: 0; right: 0; top: 0; height: 150px; pointer-events: none; z-index: 0; overflow: hidden; }
+.garland svg { width: 100%; height: 100%; }
+main { position: relative; }
+main > * { position: relative; z-index: 1; }
+main > .garland { position: absolute; z-index: 0; }
+.dropcap::first-letter { color: #f2a0b4; }

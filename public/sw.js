@@ -1,6 +1,6 @@
 // Театральний щоденник: офлайн-оболонка застосунку.
 // Сторінку беремо з мережі (щоб одразу бачити нову версію), а без інтернету — з кешу.
-const CACHE = 'td-v2'
+const CACHE = 'td-v3'
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png']
 
 self.addEventListener('install', (e) => {

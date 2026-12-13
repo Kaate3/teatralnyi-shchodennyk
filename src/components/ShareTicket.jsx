@@ -248,7 +248,7 @@ export function ShareTicket({ show, theatre, user, className = '' }) {
       <button type="button" className={`btn btn-ghost ${className}`} onClick={make} disabled={state === 'busy'}>{state === 'busy' ? 'Малюю квиток…' : 'Зберегти квиток картинкою'}</button>
       {state?.error && <p className="ui-hint text-terra mt-2">{state.error}</p>}
       {state?.url && (
-        <div className="fixed inset-0 z-[60] bg-ink/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 gap-4" role="dialog" aria-label="Квиток для сторіз" onClick={() => setState(null)}>
+        <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 gap-4" role="dialog" aria-label="Квиток для сторіз" onClick={() => setState(null)}>
           <img src={state.url} alt={`Квиток на «${show.title}» для сторіз`} className="max-h-[72vh] w-auto rounded-xl shadow-2xl" onClick={(e) => e.stopPropagation()} />
           <div className="flex gap-2 flex-wrap justify-center" onClick={(e) => e.stopPropagation()}>
             {canShare && <button className="btn btn-primary" onClick={share}>Поділитися в Instagram</button>}

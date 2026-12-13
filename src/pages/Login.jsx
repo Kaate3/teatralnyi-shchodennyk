@@ -41,7 +41,7 @@ export default function Login() {
           <div className="mt-8 flex flex-col items-center gap-4"><WaxSeal text="✉" size={70} /><p className="text-lg italic">Лист із посиланням для входу вже летить на <b className="not-italic">{email}</b>. Відкрийте його на цьому пристрої.</p></div>
         ) : (
           <div className="mt-7 space-y-3 text-left">
-            <button onClick={google} className="btn w-full bg-[#fbf9f2] border border-ink/25 text-ink !normal-case"><GoogleG /> Увійти через Google</button>
+            <button onClick={google} className="btn w-full light-surface bg-[#fff8f0] border border-[#d9b866] text-[#2b2235] !normal-case"><GoogleG /> Увійти через Google</button>
             <div className="flex items-center gap-3 text-ink/50 italic text-[15px]"><span className="flex-1 h-px bg-ink/20" />або поштою<span className="flex-1 h-px bg-ink/20" /></div>
             <form onSubmit={submit} className="flex flex-col gap-2">
               <input type="email" required autoComplete="email" className="field" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" aria-label="Пошта" />

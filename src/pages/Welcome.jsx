@@ -41,7 +41,7 @@ export default function Welcome({ me, onDone }) {
         <label className="block"><span className="smallcaps text-[15px] text-sage-deep">Місто (необовʼязково)</span><input className="field mt-1" value={f.city} onChange={set('city')} /></label>
         <fieldset>
           <legend className="smallcaps text-[15px] text-sage-deep">Хто бачить мій щоденник</legend>
-          <div className="mt-1 space-y-1.5">{PRIVACY.map(([v, l, d]) => <label key={v} className={`flex gap-3 items-start p-2.5 border cursor-pointer ${f.privacy === v ? 'border-velvet bg-[#fbe6e8]' : 'border-gold/40'}`}><input type="radio" name="pv" className="mt-1.5 accent-[#17403D] w-4 h-4" checked={f.privacy === v} onChange={() => set('privacy')(v)} /><span><b className="font-semibold">{l}</b><span className="block text-[15px] italic text-ink/70">{d}</span></span></label>)}</div>
+          <div className="mt-1 space-y-1.5">{PRIVACY.map(([v, l, d]) => <label key={v} className={`flex gap-3 items-start p-2.5 border cursor-pointer ${f.privacy === v ? 'border-terra bg-[rgba(242,160,180,.14)] rounded-xl' : 'border-gold/40 rounded-xl'}`}><input type="radio" name="pv" className="mt-1.5 accent-[#17403D] w-4 h-4" checked={f.privacy === v} onChange={() => set('privacy')(v)} /><span><b className="font-semibold">{l}</b><span className="block text-[15px] italic text-ink/70">{d}</span></span></label>)}</div>
         </fieldset>
         {err && <p className="text-terra text-center">{err}</p>}
         <button className="btn btn-primary w-full" disabled={busy}>{busy ? 'Зберігаю…' : 'Підняти завісу'}</button>

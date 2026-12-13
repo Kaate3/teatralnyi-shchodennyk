@@ -7,6 +7,7 @@ import ShowPage from './pages/ShowPage.jsx'
 import ShowForm from './pages/ShowForm.jsx'
 import Theatres from './pages/Theatres.jsx'
 import Afisha from './pages/Afisha.jsx'
+import { StarGarland } from './components/FairyStage.jsx'
 import Cabinet from './pages/Cabinet.jsx'
 import Friends from './pages/Friends.jsx'
 import Profile from './pages/Profile.jsx'
@@ -90,7 +91,7 @@ export default function App() {
         </div>
       </header>
       {MODE === 'demo' && <DemoBar />}
-      <main key={hash.startsWith('view-') ? 'shows' : hash} className="pb-6 page-in">{page}</main>
+      <main key={hash.startsWith('view-') ? 'shows' : hash} className="pb-6 page-in">{!(hash === 'home' || hash === '') && <StarGarland seed={hash.length + 3} />}{page}</main>
       <footer className="text-center pb-32 md:pb-10 pt-6 text-ink/60"><div className="font-script text-[32px] text-velvet">Finita la commedia</div><span className="ui-hint">до наступної вистави</span><div className="mt-2"><a href="#privacy" className="ui-link">Конфіденційність</a></div></footer>
       <nav className="md:hidden fixed inset-x-3 z-40 glass rounded-[28px] grid grid-cols-5 px-1" style={{ bottom: 'max(10px, env(safe-area-inset-bottom))' }} aria-label="Розділи">
         {NAV.map((n) => (

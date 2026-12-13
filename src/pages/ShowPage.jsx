@@ -144,7 +144,7 @@ export function ShowDetail({ item: s, owner, readOnly = false }) {
       )}
 
       {zoom && (
-        <div className="fixed inset-0 z-50 bg-ink/80 grid place-items-center p-4" onClick={() => setZoom(null)} role="dialog" aria-label="Перегляд фото">
+        <div className="fixed inset-0 z-50 bg-black/80 grid place-items-center p-4" onClick={() => setZoom(null)} role="dialog" aria-label="Перегляд фото">
           <img src={zoom.url} alt="" className="max-h-[85vh] max-w-full border-[10px] border-[#fbf9f2] shadow-2xl" />
         </div>
       )}

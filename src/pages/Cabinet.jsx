@@ -149,7 +149,7 @@ export default function Cabinet() {
           <label className="block"><span className="smallcaps text-[15px] text-sage-deep">Кілька слів про себе</span><textarea className="field mt-1 min-h-[70px]" value={form.bio} onChange={set('bio')} /></label>
           <fieldset>
             <legend className="smallcaps text-[15px] text-sage-deep">Хто бачить мій щоденник</legend>
-            <div className="mt-1 space-y-1.5">{PRIVACY.map(([v, l, d]) => <label key={v} className={`flex gap-3 items-start p-2.5 border cursor-pointer ${form.privacy === v ? 'border-velvet bg-[#fbe6e8]' : 'border-gold/40'}`}><input type="radio" name="privacy" className="mt-1.5 accent-[#17403D] w-4 h-4" checked={form.privacy === v} onChange={() => set('privacy')(v)} /><span><b className="font-semibold">{l}</b><span className="block text-[15px] italic text-ink/70">{d}</span></span></label>)}</div>
+            <div className="mt-1 space-y-1.5">{PRIVACY.map(([v, l, d]) => <label key={v} className={`flex gap-3 items-start p-2.5 border cursor-pointer ${form.privacy === v ? 'border-terra bg-[rgba(242,160,180,.14)] rounded-xl' : 'border-gold/40 rounded-xl'}`}><input type="radio" name="privacy" className="mt-1.5 accent-[#17403D] w-4 h-4" checked={form.privacy === v} onChange={() => set('privacy')(v)} /><span><b className="font-semibold">{l}</b><span className="block text-[15px] italic text-ink/70">{d}</span></span></label>)}</div>
           </fieldset>
           <button className="btn btn-primary w-full" onClick={save}>{msg || 'Зберегти'}</button>
           {me.avatar_url && <button className="btn btn-ghost w-full" onClick={async () => { await api.saveProfile({}, null); await reload() }}>Повернути портрет за замовчуванням</button>}
@@ -160,7 +160,7 @@ export default function Cabinet() {
           }}>Завантажити мої дані</button>
           <a href="#privacy" className="block text-center underline text-ink/70 py-1">Як зберігаються мої дані</a>
           {del === null ? <button className="w-full text-center text-terra underline py-2" onClick={() => setDel('')}>Видалити акаунт</button> : (
-            <div className="border border-terra/60 bg-[#fbe6e8] p-4 space-y-2">
+            <div className="border border-terra/60 bg-[rgba(242,160,180,.12)] rounded-2xl p-4 space-y-2">
               <p className="text-[17px]">Буде видалено профіль, усі ваші записи, оцінки, рецензії, фото й друзів. Це не можна скасувати.</p>
               <label className="block text-[16px]">Щоб підтвердити, введіть свій нік <b>{me.username}</b>:<input className="field mt-1" value={del} onChange={(e) => setDel(e.target.value)} autoCapitalize="off" /></label>
               <div className="flex gap-2"><button className="btn bg-terra text-paper-light flex-1" disabled={del.trim().replace(/^@/, '') !== me.username} onClick={async () => { try { await api.deleteAccount(); go('home') } catch (e) { setMsg(e.message) } }}>Видалити назавжди</button><button className="btn btn-ghost" onClick={() => setDel(null)}>Скасувати</button></div>

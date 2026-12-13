@@ -19,7 +19,7 @@ export default function MonthCounter({ months, year, onPick }) {
               className={`h-full flex flex-col items-center justify-end gap-[3px] ${future ? 'opacity-40' : ''}`}>
               <span className={`font-old text-[15px] leading-none mb-1 ${m.length ? 'text-velvet' : 'text-ink/30'}`}>{m.length || '·'}</span>
               {m.slice(0, max).map((_, i) => (
-                <span key={i} className="w-full max-w-[34px] rounded-[1px]" style={{ height: Math.max(8, Math.min(26, 150 / max)), background: i % 2 ? '#D0607A' : '#17403D', boxShadow: 'inset 0 0 0 1px rgba(244,234,210,.35)', backgroundImage: 'radial-gradient(circle 2.5px at 0 50%, #efe9da 98%, transparent), radial-gradient(circle 2.5px at 100% 50%, #efe9da 98%, transparent)' }} />
+                <span key={i} className="w-full max-w-[34px] rounded-[1px]" style={{ height: Math.max(8, Math.min(26, 150 / max)), boxShadow: 'inset 0 0 0 1px rgba(244,234,210,.35)', backgroundImage: 'radial-gradient(circle 2.5px at 0 50%, #0d2e2d 98%, transparent), radial-gradient(circle 2.5px at 100% 50%, #0d2e2d 98%, transparent), ' + (i % 2 ? 'linear-gradient(180deg,#f8cdd3,#e48f9f)' : 'linear-gradient(180deg,#fff0c0,#d9a43a)') }} />
               ))}
               <span className={`mt-1 text-[12px] smallcaps ${sel === k ? 'text-velvet border-b border-velvet' : 'text-ink/60'}`}>{SHORT[k]}</span>
             </button>

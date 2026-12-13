@@ -28,10 +28,10 @@ export function Fragment({ src, alt = '', torn = false, seed = 3, className = ''
 
 /* Мереживо: справжній візерунок із дірочками, крізь які видно фон */
 /* Фестони з перлинками: край сторінки, як у казкової завіси (раніше — мереживо) */
-export function Lace({ flip = false, className = '', color = '#FBF2E7' }) {
+export function Lace({ flip = false, className = '', color = '#0c2d2c' }) {
   const id = React.useId().replace(/:/g, '')
   return (
-    <svg className={`block w-full h-[34px] ${className}`} style={{ transform: flip ? 'scaleY(-1)' : undefined, filter: 'drop-shadow(0 -3px 4px rgba(15,46,46,.18))' }} aria-hidden="true" preserveAspectRatio="none">
+    <svg className={`block w-full h-[34px] ${className}`} style={{ transform: flip ? 'scaleY(-1)' : undefined, filter: 'drop-shadow(0 -4px 6px rgba(0,0,0,.35))' }} aria-hidden="true" preserveAspectRatio="none">
       <defs>
         <pattern id={`p${id}`} width="44" height="34" patternUnits="userSpaceOnUse">
           <path d="M0 34 V18 A 22 16 0 0 1 44 18 V34 Z" fill={color} />
@@ -153,9 +153,9 @@ export function Frame({ oval = false, children, className = '', innerClass = '',
 export function Poster({ show, theatre, small = false }) {
   const [bad, setBad] = React.useState(false)
   if (show.poster_url && !bad) return <img src={show.poster_url} alt={`Постер: ${show.title}`} className="w-full h-full object-cover" onError={() => setBad(true)} loading="lazy" />
-  if (small) return <div className="w-full h-full paper grid place-items-center font-display text-[28px] text-velvet border border-velvet/30">{(show.title || '?')[0]}</div>
+  if (small) return <div className="w-full h-full programme grid place-items-center font-display text-[28px] text-velvet border border-velvet/30">{(show.title || '?')[0]}</div>
   return (
-    <div className="w-full h-full paper flex flex-col items-center text-center px-[7cqi] py-[8cqi] text-ink overflow-hidden [container-type:inline-size]">
+    <div className="w-full h-full programme flex flex-col items-center text-center px-[7cqi] py-[8cqi] text-ink overflow-hidden [container-type:inline-size]">
       <div className="w-full border-y border-ink/60 py-0.5"><div className="border-y border-ink/30 py-1 smallcaps text-[clamp(9px,7cqi,13px)] leading-tight truncate">{theatre || 'Театр'}</div></div>
       <div className="mt-[4cqi] font-old italic text-[clamp(9px,7cqi,14px)] text-ink/70 whitespace-nowrap">прем’єра сезону</div>
       <div className="flex-1 flex items-center"><span className="font-display uppercase leading-[.92] text-velvet text-[clamp(12px,14cqi,32px)] [text-wrap:balance] [overflow-wrap:anywhere]">{show.title}</span></div>
@@ -184,7 +184,7 @@ export function Heading({ script, title, className = '', align = 'center' }) {
   return (
     <div className={`${align === 'left' ? 'text-left' : 'text-center'} ${className}`}>
       {script && <div className="font-script text-terra text-[40px] leading-[.8] relative z-10 mb-1" style={{ transform: 'rotate(-4deg)' }}>{script}</div>}
-      <h2 className="font-display text-velvet text-[clamp(32px,8.6vw,54px)] leading-[1.02] [text-wrap:balance]">{title}</h2>
+      <h2 className="font-display foil-title text-[clamp(34px,9vw,58px)] leading-[1.04] pb-1 [text-wrap:balance]">{title}</h2>
     </div>
   )
 }
