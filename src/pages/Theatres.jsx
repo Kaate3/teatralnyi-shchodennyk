@@ -19,7 +19,7 @@ export default function Theatres() {
   }
   return (
     <div className="max-w-3xl mx-auto px-4 pt-8 relative">
-      <Fragment src="temple.jpg" torn seed={6} className="absolute right-0 top-4 w-28 h-20 rotate-[6deg] hidden sm:block" />
+      <Fragment src="satin.jpg" torn seed={6} className="absolute right-0 top-4 w-28 h-20 rotate-[6deg] hidden sm:block" />
       <Heading script="Наші" title="Театри" />
       <p className="text-center italic text-ink/70 mt-2">Спільний довідник для всіх користувачів: з нього працюють автодоповнення й мапа. Координати можна скопіювати з будь-якої онлайн-мапи.</p>
       <div className="flex gap-2 mt-6">

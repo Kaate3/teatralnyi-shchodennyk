@@ -26,8 +26,8 @@ export default function Welcome({ me, onDone }) {
   }
   return (
     <main className="min-h-screen">
-      <div className="relative h-[34vh] min-h-[220px] overflow-hidden">
-        <FairyStage className="absolute inset-0 w-full h-full" density={.7} floor={false} />
+      <div className="relative h-[46vh] min-h-[300px] overflow-hidden">
+        <FairyStage className="absolute inset-0 w-full h-full" img="forest.jpg" pos="50% 35%" />
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-[#fff4e2] px-4 pt-8">
           <div className="font-script text-rose text-[42px] leading-none" style={{ transform: 'rotate(-4deg)' }}>Ваша перша</div>
           <h1 className="font-display text-[clamp(44px,12vw,80px)] leading-[.95] fairy-title">програмка</h1>

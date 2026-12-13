@@ -22,9 +22,9 @@ export default function Login() {
   const google = async () => { setErr(''); try { await api.signInGoogle() } catch (x) { setErr(x.message) } }
   return (
     <main className="min-h-screen">
-      <div className="relative h-[46vh] min-h-[300px] overflow-hidden">
-        <FairyStage className="absolute inset-0 w-full h-full" density={.8} />
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4 text-[#fff4e2] pt-8">
+      <div className="relative h-[64vh] min-h-[420px] overflow-hidden">
+        <FairyStage className="absolute inset-0 w-full h-full" img="pierrot-tall.jpg" pos="50% 22%" />
+        <div className="absolute inset-x-0 bottom-10 flex flex-col items-center text-center px-4 text-[#fff4e2]">
           <div className="font-script text-rose text-[40px] leading-none [text-shadow:0_2px_14px_rgba(0,0,0,.45)]" style={{ transform: 'rotate(-4deg)' }}>Ласкаво просимо до</div>
           <h1 className="font-display text-[clamp(40px,11vw,78px)] leading-[.95] mt-1 fairy-title">Театрального<br />щоденника</h1>
         </div>
@@ -32,7 +32,6 @@ export default function Login() {
       </div>
 
       <section className="px-5 -mt-2 pb-16 max-w-md mx-auto text-center relative">
-        <Fragment src="roses.jpg" torn seed={5} className="absolute -right-6 -top-4 w-28 h-36 rotate-[8deg] hidden min-[420px]:block" />
         <div className="font-script text-terra text-[36px] leading-none mt-6" style={{ transform: 'rotate(-3deg)' }}>Вхід до</div>
         <h2 className="font-display text-velvet text-[42px] leading-none">своєї ложі</h2>
         <p className="italic text-ink/70 mt-3">Записуйте вистави, які бачили й хочете побачити, позначайте компаньйонів і дивіться підсумки року.</p>

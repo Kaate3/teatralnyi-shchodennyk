@@ -11,7 +11,7 @@ const MONTH_LOC = ['січні', 'лютому', 'березні', 'квітні
 
 const Slide = ({ bg, dark, children, pos = 'center' }) => (
   <section className="snap-center shrink-0 w-full h-full relative overflow-hidden flex flex-col items-center justify-center text-center px-7"
-    style={{ backgroundImage: bg && bg !== 'stage' ? `linear-gradient(${dark ? 'rgba(20,16,12,.45),rgba(20,16,12,.55)' : 'rgba(244,240,228,.55),rgba(244,240,228,.4)'}), url("${art(bg)}")` : undefined, backgroundSize: 'cover', backgroundPosition: pos }}>
+    style={{ backgroundImage: bg && bg !== 'stage' ? `linear-gradient(${dark ? 'rgba(8,20,22,.5),rgba(8,20,22,.66)' : 'rgba(244,240,228,.55),rgba(244,240,228,.4)'}), url("${art(bg)}")` : undefined, backgroundSize: 'cover', backgroundPosition: pos }}>
     {bg === 'stage' && <FairyStage className="absolute inset-0 w-full h-full" />}
     <div className={`relative max-w-md w-full ${dark ? 'text-[#f7efdc]' : ''}`}>{children}</div>
   </section>
@@ -28,7 +28,7 @@ export default function Recap({ year }) {
   const n = st.count
   const maxM = Math.max(1, ...st.months.map((m) => m.length))
   const slides = !n ? [
-    <Slide key="e" bg="sky.jpg" dark><div className="font-script text-[44px] leading-none">{year}</div><h1 className="font-display uppercase text-[56px] leading-[.9] mt-2">Завіса ще не піднялась</h1><p className="italic mt-4 text-[19px]">У цьому році ще немає переглянутих вистав.</p></Slide>,
+    <Slide key="e" bg="moon.jpg" dark><div className="font-script text-[44px] leading-none">{year}</div><h1 className="font-display uppercase text-[56px] leading-[.9] mt-2">Завіса ще не піднялась</h1><p className="italic mt-4 text-[19px]">У цьому році ще немає переглянутих вистав.</p></Slide>,
   ] : [
     <Slide key="cover" bg="stage" dark>
       <div className="font-script text-[40px] leading-none">мій театральний</div>
@@ -36,13 +36,13 @@ export default function Recap({ year }) {
       <div className="smallcaps tracking-[.2em] text-[16px] mt-4">{nameOf(me)} · @{me.username}</div>
       <div className="mt-10 text-[15px] italic opacity-80">гортайте вбік →</div>
     </Slide>,
-    <Slide key="count" bg="sky.jpg" dark>
+    <Slide key="count" bg="moon.jpg" dark pos="50% 30%">
       <div className="font-script text-[38px] leading-none">завіса піднімалась</div>
       <div className="font-old text-[clamp(120px,40vw,190px)] leading-none mt-2">{n}</div>
       <div className="font-display uppercase text-[36px] leading-none">{plural(n, 'раз', 'рази', 'разів')}</div>
       <p className="text-[20px] mt-6">у {st.theatresCount} {plural(st.theatresCount, 'театрі', 'театрах', 'театрах')}{st.spent ? <>, на квитки пішло {st.spent.toLocaleString('uk-UA')} грн</> : null}</p>
     </Slide>,
-    <Slide key="tickets" bg="paper.jpg">
+    <Slide key="tickets" bg="stage.jpg" dark pos="50% 15%">
       <div className="font-script text-terra text-[40px] leading-none">колекція квитків</div>
       <div className="relative mt-6 mx-auto w-[86%]" style={{ height: `${Math.min(4, n) * 16 + 30}vw`, maxHeight: Math.min(4, n) * 70 + 140 }}>
         {[...st.seen].sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at)).slice(-4).map((t, i, arr) => (
@@ -53,20 +53,20 @@ export default function Recap({ year }) {
       </div>
       <p className="italic text-[18px] mt-4 text-ink/80">{n > 4 ? `і ще ${n - 4} — усі в щоденнику` : 'кожен — у щоденнику'}</p>
     </Slide>,
-    <Slide key="months" bg="paradise.jpg" dark>
+    <Slide key="months" bg="forest.jpg" dark>
       <div className="font-script text-[38px] leading-none">найтеатральніший місяць</div>
       <h2 className="font-display uppercase text-[64px] leading-[.9] mt-2">{MONTHS_NOM[st.busiest[0]]}</h2>
       <p className="text-[19px] mt-2">у {MONTH_LOC[st.busiest[0]]} — {st.busiest[1]} {plural(st.busiest[1], 'вистава', 'вистави', 'вистав')}</p>
       <div className="mt-8 grid grid-cols-12 gap-1 items-end h-28">{st.months.map((m, k) => <div key={k} className="flex flex-col items-center justify-end h-full"><div className="w-full rounded-[1px]" style={{ height: `${(m.length / maxM) * 100}%`, minHeight: m.length ? 6 : 2, background: k === st.busiest[0] ? '#D0607A' : 'rgba(247,239,220,.75)' }} /><span className="text-[10px] mt-1 opacity-80">{MONTHS_NOM[k].slice(0, 1)}</span></div>)}</div>
     </Slide>,
-    st.best && <Slide key="best" bg="sea.jpg">
+    st.best && <Slide key="best" bg="satin.jpg" dark>
       <div className="font-script text-terra text-[40px] leading-none">вечір року</div>
       <Frame className="w-[46%] mx-auto mt-4 rotate-[-2deg]" innerClass="aspect-[2/3]"><Poster show={st.best} theatre={thMap[st.best.theatre_id]?.name} /></Frame>
       <h2 className="font-display uppercase text-velvet text-[40px] leading-[.95] mt-5 [text-wrap:balance]">{st.best.title}</h2>
       <div className="mt-2 flex justify-center items-center gap-2"><b className="font-old text-[28px] text-terra">{fmtRating(st.best.entry.rating)}</b><Stars value={st.best.entry.rating} size={22} /></div>
       <p className="italic mt-1">{thMap[st.best.theatre_id]?.name}</p>
     </Slide>,
-    <Slide key="fav" bg="hora.jpg" dark pos="50% 25%">
+    <Slide key="fav" bg="pierrot.jpg" dark pos="50% 25%">
       <div className="font-script text-[38px] leading-none">мій жанр</div>
       <h2 className="font-display uppercase text-[56px] leading-[.9] mt-1">{st.favGenre || 'різні'}</h2>
       <div className="w-12 h-px bg-current mx-auto my-6 opacity-70" />
@@ -74,12 +74,12 @@ export default function Recap({ year }) {
       <h2 className="font-display uppercase text-[40px] leading-[.95] mt-1 [text-wrap:balance]">{thMap[st.favTheatreId]?.name || '—'}</h2>
       {st.avg ? <p className="mt-6 text-[19px]">середня оцінка — <b className="font-old">{st.avg.toFixed(1)}</b></p> : null}
     </Slide>,
-    <Slide key="people" bg="swing.jpg" dark>
+    <Slide key="people" bg="pierrot-tall.jpg" dark>
       <div className="font-script text-[38px] leading-none">{st.companions.length ? 'найчастіше в залі поруч' : 'цей рік — тет-а-тет зі сценою'}</div>
       {st.companions.length > 0 && <ul className="mt-6 space-y-4">{st.companions.slice(0, 3).map(({ profile, n: k }) => <li key={profile.id} className="flex items-center gap-4 justify-center"><Avatar p={profile} size={64} /><span className="text-left"><span className="block font-display uppercase text-[30px] leading-none">{nameOf(profile)}</span><span className="italic">{k} {plural(k, 'вечір', 'вечори', 'вечорів')} разом</span></span></li>)}</ul>}
       {st.alone > 0 && <p className="mt-8 text-[19px]">а {st.alone} {plural(st.alone, 'виставу', 'вистави', 'вистав')} — наодинці з собою</p>}
     </Slide>,
-    st.quote && <Slide key="quote" bg="roses.jpg">
+    st.quote && <Slide key="quote" bg="satin.jpg" dark pos="60% 50%">
       <div className="font-script text-terra text-[40px] leading-none">цитата року</div>
       <blockquote className="font-old italic text-[30px] leading-snug mt-6 text-ink">«{st.quote.entry.quote}»</blockquote>
       <p className="smallcaps text-[16px] mt-4 text-ink/70">{st.quote.title}</p>

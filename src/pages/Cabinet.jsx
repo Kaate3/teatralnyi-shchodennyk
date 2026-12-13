@@ -49,7 +49,7 @@ export default function Cabinet() {
   return (
     <div className="pb-6">
       <section className="relative px-5 pt-10 pb-8 overflow-hidden">
-        <Fragment src="paradise.jpg" torn seed={4} className="absolute -right-10 top-6 w-40 h-32 rotate-[7deg] hidden sm:block" />
+        <Fragment src="moon.jpg" torn seed={4} className="absolute -right-10 top-6 w-40 h-32 rotate-[7deg] hidden sm:block" />
         <div className="max-w-3xl mx-auto flex flex-col sm:flex-row items-center gap-6 sm:gap-10">
           <div className="relative">
             <Portrait p={me} />

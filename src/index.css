@@ -501,3 +501,42 @@ main { position: relative; }
 main > * { position: relative; z-index: 1; }
 main > .garland { position: absolute; z-index: 0; }
 .dropcap::first-letter { color: #f2a0b4; }
+
+/* ═════════════════════════ ФОТОСЦЕНА ═════════════════════════
+   Власні згенеровані зображення замість намальованих SVG: оксамитова сцена з рожевими
+   завісами, фіолетовий ліс із місяцями, вінтажний колаж із П’єро й балериною. */
+.photo-stage { background: #0a2526; }
+.photo-stage > img.ken { animation: ken 28s ease-in-out infinite alternate; transform-origin: 50% 40%; will-change: transform; }
+@keyframes ken { from { transform: scale(1.02); } to { transform: scale(1.09) translateY(-1%); } }
+@media (prefers-reduced-motion: reduce) { .photo-stage > img.ken { animation: none; } }
+.shade-hero { background:
+  radial-gradient(60% 40% at 50% 52%, rgba(6,20,20,.55), transparent 70%),
+  linear-gradient(180deg, rgba(6,20,20,.55) 0%, rgba(6,20,20,0) 22%, rgba(6,20,20,0) 62%, rgba(10,37,38,.92) 100%); }
+.shade-soft { background: linear-gradient(180deg, rgba(6,20,20,.15), rgba(6,20,20,.35)); }
+.sparkle-layer { background-image: var(--paper-img, none); background-size: 420px 420px; mix-blend-mode: screen; opacity: .55; animation: twinkleBg 6s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes twinkleBg { from { opacity: .3; } to { opacity: .7; } }
+.fairy-title { text-shadow: 0 2px 18px rgba(0,0,0,.65); }
+
+/* стрічка справжніх зірок і місяців під шапкою */
+.photo-garland { height: 230px; }
+.photo-garland img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 4%; opacity: .9;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.85) 40%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.85) 40%, transparent 100%); }
+main > .photo-garland + * { padding-top: 70px; }
+
+/* вітрини-картки з кольоровими ярликами */
+.vitrine { position: relative; display: block; aspect-ratio: 3/4.2; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(217,184,102,.55), 0 24px 40px -22px rgba(0,0,0,.9); }
+.vitrine img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+.vitrine::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(6,20,20,.75)); }
+@media (hover:hover) { .vitrine:hover img { transform: scale(1.06); } }
+.vitrine-tag { position: absolute; left: 8px; bottom: 8px; z-index: 1; max-width: calc(100% - 16px); padding: 5px 8px 4px; border-radius: 4px;
+  font: 700 10.5px/1.15 Manrope, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #2b1a22; box-shadow: 0 4px 10px -4px rgba(0,0,0,.6); }
+.vitrine-text { position: absolute; left: 12px; right: 12px; bottom: 40px; z-index: 1; color: #fff4e2; font-style: italic; font-size: 15px; line-height: 1.25; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+@media (min-width: 640px) { .vitrine-tag { left: 12px; bottom: 12px; font-size: 12px; padding: 6px 10px 5px; } }
+
+/* «Наступна вистава» на справжньому рожевому атласі */
+.satin-bg { background: #3a1a22; }
+.satin-bg::before { content: ''; position: absolute; inset: 0; background:
+  linear-gradient(180deg, rgba(10,37,38,.55), rgba(40,14,24,.5) 40%, rgba(10,37,38,.75)), var(--satin) center / cover; }
+.satin-bg > * { position: relative; }
+.satin-bg .countdown .num { color: #17403d; }

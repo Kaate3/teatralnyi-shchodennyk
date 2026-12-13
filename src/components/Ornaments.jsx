@@ -149,16 +149,35 @@ export function Frame({ oval = false, children, className = '', innerClass = '',
   return <div className={`gold-frame relative ${oval ? 'gold-oval' : ''} ${className}`} style={style}><div className={`inner ${innerClass}`}>{children}</div></div>
 }
 
+/* Сцена-ілюстрація для вистави без постера (стабільна для назви) */
+const SCENES = [['pierrot.jpg', '50% 45%'], ['moon.jpg', '50% 35%'], ['forest.jpg', '40% 40%'], ['satin.jpg', '30% 50%'], ['stage.jpg', '50% 20%'], ['pierrot-tall.jpg', '50% 55%']]
+export function sceneFor(key = '') { let h = 7; for (const c of String(key)) h = (h * 31 + c.charCodeAt(0)) | 0; return SCENES[Math.abs(h) % SCENES.length] }
+
+function PosterVignette({ k }) {
+  const [img, pos] = sceneFor(k)
+  return <div className="mt-[3cqi] w-[78%] aspect-[4/3] rounded-[50%/42%] overflow-hidden shrink-0 shadow-[0_0_0_2px_#c9a24a,0_0_0_4px_#fbf2e7,0_0_0_5px_#c9a24a]"><img src={art(img)} alt="" loading="lazy" className="w-full h-full object-cover" style={{ objectPosition: pos }} /></div>
+}
+
 /* Постер або типографська афіша в стилі старих театральних програмок */
 export function Poster({ show, theatre, small = false }) {
   const [bad, setBad] = React.useState(false)
   if (show.poster_url && !bad) return <img src={show.poster_url} alt={`Постер: ${show.title}`} className="w-full h-full object-cover" onError={() => setBad(true)} loading="lazy" />
-  if (small) return <div className="w-full h-full programme grid place-items-center font-display text-[28px] text-velvet border border-velvet/30">{(show.title || '?')[0]}</div>
+  if (small) {
+    const [img, pos] = sceneFor(show.title || show.id)
+    return (
+      <div className="w-full h-full relative overflow-hidden bg-[#0a2526]">
+        <img src={art(img)} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: pos }} />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(6,20,20,.1),rgba(6,20,20,.6))]" />
+        <span className="absolute inset-0 grid place-items-center font-display text-[30px] foil-title [filter:drop-shadow(0_2px_4px_rgba(0,0,0,.9))]">{(show.title || '?')[0]}</span>
+      </div>
+    )
+  }
   return (
     <div className="w-full h-full programme flex flex-col items-center text-center px-[7cqi] py-[8cqi] text-ink overflow-hidden [container-type:inline-size]">
       <div className="w-full border-y border-ink/60 py-0.5"><div className="border-y border-ink/30 py-1 smallcaps text-[clamp(9px,7cqi,13px)] leading-tight truncate">{theatre || 'Театр'}</div></div>
-      <div className="mt-[4cqi] font-old italic text-[clamp(9px,7cqi,14px)] text-ink/70 whitespace-nowrap">прем’єра сезону</div>
-      <div className="flex-1 flex items-center"><span className="font-display uppercase leading-[.92] text-velvet text-[clamp(12px,14cqi,32px)] [text-wrap:balance] [overflow-wrap:anywhere]">{show.title}</span></div>
+      <div className="mt-[3cqi] font-old italic text-[clamp(9px,7cqi,14px)] text-ink/70 whitespace-nowrap">прем’єра сезону</div>
+      <PosterVignette k={show.title || show.id} />
+      <div className="flex-1 flex items-center"><span className="font-display uppercase leading-[.92] text-velvet text-[clamp(12px,13cqi,30px)] [text-wrap:balance] [overflow-wrap:anywhere] line-clamp-3">{show.title}</span></div>
       {show.playwright && <div className="font-old italic text-[clamp(9px,7cqi,14px)] leading-tight line-clamp-2">{show.playwright}</div>}
       <div className="w-full border-t border-ink/50 mt-[4cqi] pt-1 smallcaps text-[clamp(9px,7cqi,13px)] text-ink/70 truncate">{(show.genres || [])[0] || 'вистава'}</div>
     </div>
@@ -170,7 +189,7 @@ export function EmptyStage({ title = 'Завіса ще не піднялась'
   return (
     <div className="flex flex-col items-center text-center py-8 px-4">
       <div className="relative w-full max-w-[340px] aspect-[16/10] overflow-hidden clip rounded-[18px]">
-        <FairyStage className="absolute inset-0 w-full h-full" density={.6} seed={5} />
+        <FairyStage className="absolute inset-0 w-full h-full" pos="50% 62%" shade="soft" />
       </div>
       <h3 className="font-display text-velvet text-[28px] leading-tight mt-5 [text-wrap:balance]">{title}</h3>
       {text && <p className="mt-2 max-w-sm text-ink/75 italic">{text}</p>}

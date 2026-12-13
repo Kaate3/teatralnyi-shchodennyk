@@ -21,6 +21,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <Programme />
       <RatePrompt now={now} />
       {invitations.length > 0 && <Invitations />}
       <Together />
@@ -36,14 +37,38 @@ function Hero() {
   const { me } = useData()
   return (
     <section className="relative">
-      <div className="relative h-[min(80vh,700px)] min-h-[440px] overflow-hidden">
-        <FairyStage className="absolute inset-0 w-full h-full" />
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-5 text-[#fff4e2] pt-10">
+      <div className="relative h-[min(94vh,880px)] min-h-[520px] overflow-hidden -mt-[72px]">
+        <FairyStage className="absolute inset-0 w-full h-full" pos="50% 38%" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-5 text-[#fff4e2] pt-[18vh]">
           <div className="font-script text-rose text-[clamp(34px,9vw,50px)] leading-none [text-shadow:0_2px_14px_rgba(0,0,0,.45)]" style={{ transform: 'rotate(-4deg)' }}>Ласкаво просимо до</div>
           <h1 className="font-display leading-[.95] text-[clamp(44px,12vw,108px)] mt-2 fairy-title">Театрального<br />щоденника</h1>
-          <div className="ui-label !text-[#f4dca0] !tracking-[.24em] mt-5">@{me.username} · сезон {new Date().getFullYear()}</div>
+          <div className="ui-label !text-[#f4dca0] !tracking-[.24em] mt-5 [text-shadow:0_1px_8px_rgba(0,0,0,.8)]">@{me.username} · сезон {new Date().getFullYear()}</div>
+          <div className="flex gap-3 mt-7 flex-wrap justify-center"><a href="#add" className="btn btn-primary">Додати виставу</a><a href="#afisha" className="btn btn-ghost">Що йде в театрах</a></div>
         </div>
         <div className="absolute inset-x-0 bottom-[-2px]"><Lace /></div>
+      </div>
+    </section>
+  )
+}
+
+/* Програмка вечора: три великі картки-вітрини з кольоровими ярликами, як у журналі */
+const TRIO = [
+  { href: '#shows', img: 'pierrot.jpg', pos: '50% 30%', tag: 'Мій репертуар', color: '#f2b8c0', text: 'Усі вистави, квитки й оцінки' },
+  { href: '#afisha', img: 'forest.jpg', pos: '50% 30%', tag: 'Афіша спільноти', color: '#f0d696', text: 'Що йде в театрах найближчим часом' },
+  { href: `#recap-${new Date().getFullYear()}`, img: 'moon.jpg', pos: '50% 40%', tag: 'Підсумок року', color: '#9ecdbe', text: 'Ваш сезон у вигляді сторіз' },
+]
+function Programme() {
+  const ref = useReveal()
+  return (
+    <section ref={ref} className="reveal px-4 pt-10 max-w-5xl mx-auto">
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+        {TRIO.map((t) => (
+          <a key={t.href} href={t.href} className="vitrine group">
+            <img src={art(t.img)} alt="" loading="lazy" style={{ objectPosition: t.pos }} />
+            <span className="vitrine-tag" style={{ background: t.color }}>{t.tag}</span>
+            <span className="vitrine-text hidden sm:block">{t.text}</span>
+          </a>
+        ))}
       </div>
     </section>
   )
@@ -126,10 +151,9 @@ function Season() {
   return (
     <section ref={ref} className="reveal px-5 pt-10 pb-12">
       <div className="max-w-5xl mx-auto grid md:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] gap-10 items-start">
-        <div className="relative h-[340px] sm:h-[420px] max-w-[420px] w-full mx-auto">
-          <Fragment src="hora.jpg" className="absolute left-0 top-0 w-[58%] h-[78%] rotate-[-2deg]" pos="50% 20%" alt="Фрагмент «Народження Венери» Боттічеллі" />
-          <Frame oval className="absolute right-0 top-[34%] w-[50%] aspect-[4/5]" innerClass="w-full h-full"><img src={art('venus.jpg')} alt="Венера Боттічеллі" className="w-full h-full object-cover" style={{ objectPosition: '50% 40%' }} /></Frame>
-          <Fragment src="roses.jpg" torn seed={9} className="absolute left-[30%] bottom-[-4%] w-[34%] h-[30%] rotate-[6deg]" />
+        <div className="relative h-[400px] sm:h-[480px] max-w-[420px] w-full mx-auto">
+          <div className="absolute left-0 top-0 w-[72%] h-[88%] rotate-[-2deg]"><Frame className="w-full h-full" innerClass="w-full h-full"><img src={art('pierrot.jpg')} alt="П’єро й балерина танцюють під місяцем" className="w-full h-full object-cover" style={{ objectPosition: '50% 30%' }} /></Frame></div>
+          <div className="absolute right-0 top-[50%] w-[42%] rotate-[4deg]"><Frame oval className="w-full aspect-[4/5]" innerClass="w-full h-full"><img src={art('av-4.jpg')} alt="Місяць серед хмар" className="w-full h-full object-cover" style={{ objectPosition: '50% 45%' }} /></Frame></div>
         </div>
         <div>
           <Heading script="Мій" title={`Сезон ${ROMAN_YEAR(year)}`} align="left" />
@@ -169,7 +193,7 @@ function NextShow({ show, now }) {
   return (
     <section className="relative overflow-hidden">
       <Lace />
-      <div className="relative plaid-rose">
+      <div className="relative satin-bg" style={{ "--satin": `url(${art("satin.jpg")})` }}>
         <div ref={ref} className="reveal px-5 pt-12 pb-20 max-w-4xl mx-auto text-center">
           <div className="smallcaps text-[15px] tracking-[.22em] text-ink/70">наступна вистава</div>
           {!show ? (
@@ -197,7 +221,7 @@ function NextShow({ show, now }) {
                         <div className="smallcaps text-[11px] tracking-[.28em] text-ink/60">вручити особисто</div>
                         <div className="font-script text-[30px] leading-[1.05]">{nameOf(me)}</div>
                       </div>
-                      <Stamp src={art('venus.jpg')} label="ТЕАТР" date={fmtShort(show.starts_at)} style={{ right: '7%', bottom: '10%' }} />
+                      <Stamp src={art('moon.jpg')} label="ТЕАТР" date={fmtShort(show.starts_at)} style={{ right: '7%', bottom: '10%' }} />
                     </>
                   }>
                     <Ticket show={show} theatre={th?.name} />

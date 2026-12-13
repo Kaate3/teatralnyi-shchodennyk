@@ -4,7 +4,8 @@ import { Star, Stars, fmtRating } from './Ornaments.jsx'
 import { statusLabel } from '../lib/constants.js'
 import { art } from '../lib/util.js'
 
-const PORTRAITS = [['ermine.jpg', '50% 14%'], ['angel.jpg', '62% 18%'], ['venus.jpg', '50% 30%'], ['flowers.jpg', '50% 50%'], ['hora.jpg', '45% 8%']]
+/* Персонажі казкової сцени: П’єро, Коломбіна, Арлекін, Місяць, балерина, фокусник */
+const PORTRAITS = [['av-1.jpg', '50% 35%'], ['av-2.jpg', '50% 40%'], ['av-3.jpg', '50% 38%'], ['av-4.jpg', '50% 50%'], ['av-5.jpg', '50% 35%'], ['av-6.jpg', '50% 35%']]
 export function portraitFor(id = '') { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0; return PORTRAITS[Math.abs(h) % PORTRAITS.length] }
 
 /* Аватар: власне фото або фрагмент портрета за замовчуванням */

@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react'
+import { art } from '../lib/util.js'
 
 /*
   Казкова сцена: смарагдовий оксамит, рожеві атласні завіси з золотими підхватами,
@@ -8,7 +9,7 @@ import React, { useMemo } from 'react'
 const rng = (seed) => { let s = seed; return () => ((s = (s * 9301 + 49297) % 233280) / 233280) }
 const starD = (r) => { let d = ''; for (let k = 0; k < 10; k++) { const rr = k % 2 ? r * .46 : r; const a = -Math.PI / 2 + k * Math.PI / 5; d += `${k ? 'L' : 'M'}${(Math.cos(a) * rr).toFixed(2)} ${(Math.sin(a) * rr).toFixed(2)} ` } return d + 'Z' }
 
-export default function FairyStage({ className = '', density = 1, curtains = true, floor = true, valance = true, seed = 11 }) {
+export function DrawnStage({ className = '', density = 1, curtains = true, floor = true, valance = true, seed = 11 }) {
   const id = React.useId().replace(/:/g, '')
   const { hangs, lights, glitter } = useMemo(() => {
     const r = rng(seed)
@@ -79,7 +80,7 @@ export default function FairyStage({ className = '', density = 1, curtains = tru
 }
 
 /* Гірлянда зірок і місяців на нитках під шапкою кожної сторінки */
-export function StarGarland({ seed = 3 }) {
+export function DrawnGarland({ seed = 3 }) {
   const id = React.useId().replace(/:/g, '')
   const hangs = useMemo(() => {
     const r = rng(seed)
@@ -139,5 +140,27 @@ function Valance() {
       <rect width="100%" height="70" fill={`url(#p${id})`} />
       <rect width="100%" height="6" fill={`url(#g${id})`} />
     </svg>
+  )
+}
+
+/* ФОТОСЦЕНИ: власні згенеровані зображення (оксамит, атлас, зірки, вінтажний колаж).
+   FairyStage тепер — фото з м'яким затемненням, щоб текст поверх читався. */
+export default function FairyStage({ className = '', img = 'stage.jpg', pos = '50% 30%', shade = 'hero', children }) {
+  return (
+    <div className={`fairy-stage photo-stage overflow-hidden ${className}`} aria-hidden={children ? undefined : 'true'}>
+      <img src={art(img)} alt="" className="absolute inset-0 w-full h-full object-cover ken" style={{ objectPosition: pos }} />
+      <div className={`absolute inset-0 shade-${shade}`} />
+      <div className="sparkle-layer absolute inset-0" />
+      {children}
+    </div>
+  )
+}
+
+/* Під шапкою внутрішніх сторінок: справжня стрічка зірок і місяців зі сцени, що тане в оксамиті */
+export function StarGarland() {
+  return (
+    <div className="garland photo-garland" aria-hidden="true">
+      <img src={art('stage.jpg')} alt="" />
+    </div>
   )
 }

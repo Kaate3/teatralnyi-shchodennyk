@@ -37,7 +37,7 @@ export default function Curtain({ onDone }) {
   return (
     <div className={`stage-intro phase-${phase} ${phase === 'done' ? 'phase-part' : ''}`} onClick={advance} role="presentation">
       {/* за завісою — казкова сцена із зірками на нитках */}
-      <div className="intro-stage-bg"><FairyStage className="w-full h-full" curtains={false} valance={false} /></div>
+      <div className="intro-stage-bg"><FairyStage className="absolute inset-0 w-full h-full" pos="50% 40%" shade="soft" /></div>
       {/* дві половини завіси: розходяться в боки й збираються в складки */}
       <div className="drape drape-l"><div className="velvet absolute inset-0" /><div className="drape-sheen" /><div className="drape-gather" /></div>
       <div className="drape drape-r"><div className="velvet absolute inset-0" /><div className="drape-sheen" /><div className="drape-gather" /></div>
