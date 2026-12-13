@@ -136,6 +136,7 @@ export default function Cabinet() {
         )}
       </section>
 
+      <InstallApp />
       <CalendarLink />
 
       <section className="max-w-md mx-auto px-5 py-10">
@@ -173,6 +174,57 @@ export default function Cabinet() {
     </div>
   )
 }
+
+/* Застосунок на телефон: іконка на головному екрані, відкривається без браузера */
+function InstallApp() {
+  const [, tick] = useState(0)
+  const [msg, setMsg] = useState('')
+  useEffect(() => { const f = () => tick((x) => x + 1); window.addEventListener('td-install', f); return () => window.removeEventListener('td-install', f) }, [])
+  const standalone = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone
+  const ua = navigator.userAgent
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+  const prompt = window.__installPrompt
+  const install = async () => {
+    prompt.prompt()
+    const r = await prompt.userChoice.catch(() => null)
+    window.__installPrompt = null; tick((x) => x + 1)
+    setMsg(r?.outcome === 'accepted' ? 'Готово! Іконка зʼявиться на головному екрані.' : '')
+  }
+  return (
+    <section className="max-w-md mx-auto px-5 py-6">
+      <div className="paper clip corners p-6 text-center">
+        <img src="./icon-192.png" alt="" width="56" height="56" className="!w-14 !h-14 mx-auto rounded-[14px] shadow-md" />
+        <div className="font-script text-terra text-[34px] leading-none mt-3" style={{ transform: 'rotate(-2deg)' }}>Застосунок на телефон</div>
+        {standalone ? (
+          <p className="mt-3"><span className="text-sage-deep">✓ Ви вже у застосунку.</span> Щоденник відкривається з іконки на головному екрані, на весь екран.</p>
+        ) : prompt ? (
+          <>
+            <p className="mt-3">Додайте щоденник на головний екран: він відкриватиметься з іконки, на весь екран, без рядка браузера.</p>
+            <button className="btn btn-primary mt-4" onClick={install}>Встановити застосунок</button>
+          </>
+        ) : ios ? (
+          <>
+            <p className="mt-3">Щоб щоденник відкривався з іконки на весь екран:</p>
+            <ol className="text-left mt-3 space-y-2 text-[16px] list-decimal pl-6">
+              <li>Відкрийте сайт у <b className="font-semibold">Safari</b>.</li>
+              <li>Натисніть <b className="font-semibold">«Поділитися»</b> <ShareIcon /> внизу екрана.</li>
+              <li>Оберіть <b className="font-semibold">«На початковий екран»</b>, потім <b className="font-semibold">«Додати»</b>.</li>
+            </ol>
+          </>
+        ) : (
+          <>
+            <p className="mt-3">Щоб щоденник відкривався з іконки на весь екран, відкрийте меню браузера <b className="font-semibold">⋮</b> і оберіть <b className="font-semibold">«Додати на головний екран»</b> або <b className="font-semibold">«Встановити застосунок»</b>.</p>
+            <p className="ui-hint mt-2">На комп'ютері в Chrome чи Edge є значок встановлення праворуч в адресному рядку.</p>
+          </>
+        )}
+        {msg && <p className="mt-3 italic text-velvet">{msg}</p>}
+      </div>
+    </section>
+  )
+}
+const ShareIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" className="inline -mt-1 text-[#2f6fd8]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-label="значок «Поділитися»"><path d="M12 3v12M8 7l4-4 4 4" /><path d="M6 11H5v10h14V11h-1" /></svg>
+)
 
 /* Google Календар: заплановані вистави самі зʼявляються в календарі «Театральний щоденник» */
 function CalendarLink() {

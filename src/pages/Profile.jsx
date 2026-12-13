@@ -8,6 +8,7 @@ import { DiaryViews } from './Shows.jsx'
 import { ShowDetail } from './ShowPage.jsx'
 import MonthCounter from '../components/MonthCounter.jsx'
 import { stats } from '../lib/stats.js'
+import PeopleStats from '../components/PeopleStats.jsx'
 import { plural } from '../lib/util.js'
 
 /* Публічна сторінка щоденника людини: #u-нік */
@@ -74,6 +75,7 @@ export default function Profile({ username }) {
             <Heading script={`${year}`} title="По місяцях" />
             <div className="mt-6"><MonthCounter months={st.months} year={year} onPick={setOpen} /></div>
           </div>
+          <PeopleStats items={items} mine={isMe} />
           <div className="mt-10"><DiaryViews items={items} view={view} onView={setView} onOpen={setOpen} /></div>
         </>
       )}

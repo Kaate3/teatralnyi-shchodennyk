@@ -32,7 +32,7 @@ export async function compressImage(file, max = 1000, q = 0.82) {
 const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k] === '' ? null : o[k] ?? null]))
 
 /* ═════════════════════════ ДЕМО ═════════════════════════ */
-const LS = 'teatr-diary-v3'
+const LS = 'teatr-diary-v4'
 const DAY = 864e5
 const at = (days, h = 19) => { const d = new Date(Date.now() + days * DAY); d.setHours(h, 0, 0, 0); return d.toISOString() }
 
@@ -68,6 +68,8 @@ function seed() {
     [[O, { rating: 9, review: 'Друга дія — суцільні мурашки.' }]])
   add({ id: 's11', title: 'Тіні забутих предків', theatre_id: 'th-lesya', starts_at: at(-1, 19), playwright: 'Михайло Коцюбинський', duration: '2 год', genres: ['драма', 'класика'], created_by: O },
     [[O, { status: 'planned', seat_row: '5', seat_number: '7' }], [K, { status: 'planned', invite_state: 'accepted', invited_by: O, seat_row: '5', seat_number: '8', price: '500' }]])
+  add({ id: 's12', title: 'Тартюф', theatre_id: 'th-molodyi', starts_at: '', playwright: 'Мольєр', genres: ['комедія'], created_by: O }, [[O, { status: 'wish' }]])
+  add({ id: 's13', title: 'Чайка', theatre_id: 'th-podil', starts_at: '', playwright: 'Антон Чехов', genres: ['драма'], created_by: O }, [[O, { status: 'wish' }]])
   return {
     profiles, me: K, loggedIn: false, theatres: SEED_THEATRES, shows, entries, photos: [],
     friendships: [{ requester: K, addressee: O, accepted: true }, { requester: M, addressee: K, accepted: false }],
@@ -178,6 +180,11 @@ const demo = {
     const ids = friends.map((f) => f.id)
     return db.entries.filter((e) => ids.includes(e.user_id) && ['owner', 'accepted'].includes(e.invite_state) && canView(e.user_id)).map((e) => ({ ...buildItem(e), owner: P(e.user_id) }))
       .sort((a, b) => new Date(b.starts_at || 0) - new Date(a.starts_at || 0)).slice(0, 12)
+  },
+  async friendsWishes() {
+    const { friends } = await demo.friends()
+    const ids = friends.map((f) => f.id)
+    return db.entries.filter((e) => ids.includes(e.user_id) && e.status === 'wish' && ['owner', 'accepted'].includes(e.invite_state) && canView(e.user_id)).map((e) => ({ ...buildItem(e), owner: P(e.user_id) })).filter((x) => x.title)
   },
   async parseUrl() { throw new Error('У демоверсії сайт театру недоступний: браузер не пускає запити до інших доменів. На справжньому сайті це зробить Edge Function.') },
   async exportData() { return { profile: P(db.me), diary: await demo.diary(), friends: await demo.friends() } },
@@ -356,6 +363,12 @@ const remote = {
     const entries = must(await sb.from('entries').select('*').in('user_id', friends.map((f) => f.id)).in('invite_state', ['owner', 'accepted']).order('created_at', { ascending: false }).limit(30))
     const items = await itemsFromEntries(entries)
     return items.map((it) => ({ ...it, owner: friends.find((f) => f.id === it.entry.user_id) })).sort((a, b) => new Date(b.starts_at || 0) - new Date(a.starts_at || 0)).slice(0, 12)
+  },
+  async friendsWishes() {
+    const { friends } = await remote.friends(); if (!friends.length) return []
+    const entries = must(await sb.from('entries').select('*').in('user_id', friends.map((f) => f.id)).eq('status', 'wish').in('invite_state', ['owner', 'accepted']).limit(200))
+    const items = await itemsFromEntries(entries)
+    return items.map((it) => ({ ...it, owner: friends.find((f) => f.id === it.entry.user_id) }))
   },
   async parseUrl(url) {
     const { data, error } = await sb.functions.invoke('parse-poster', { body: { url } })

@@ -34,3 +34,22 @@ export function stats(items, year = null) {
 }
 
 export const yearsOf = (items) => [...new Set(items.filter((i) => i.entry.status === 'seen').map((i) => yearOf(i.starts_at)).filter(Boolean))].sort((a, b) => b - a)
+
+// Хто з акторів, режисерів і драматургів трапляється найчастіше і з якою середньою оцінкою
+export function peopleStats(items) {
+  const seen = items.filter((i) => i.entry.status === 'seen')
+  const count = (get) => {
+    const m = {}
+    seen.forEach((i) => [...new Set(get(i).map((x) => (x || '').trim()).filter(Boolean))].forEach((name) => {
+      const k = name.toLowerCase(); m[k] ||= { name, n: 0, rated: [], shows: [] }
+      m[k].n++; m[k].shows.push(i); if (i.entry.rating) m[k].rated.push(i.entry.rating)
+    }))
+    return Object.values(m).map((x) => ({ ...x, avg: x.rated.length ? avg(x.rated) : 0 }))
+      .sort((a, b) => b.n - a.n || b.avg - a.avg || a.name.localeCompare(b.name, 'uk'))
+  }
+  const loved = (list) => list.filter((x) => x.rated.length).sort((a, b) => b.avg - a.avg || b.n - a.n)
+  const actors = count((i) => i.actors || [])
+  const directors = count((i) => [i.director])
+  const playwrights = count((i) => [i.playwright])
+  return { actors, directors, playwrights, lovedDirectors: loved(directors), lovedActors: loved(actors.filter((a) => a.n > 1)) }
+}

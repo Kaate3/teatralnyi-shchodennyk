@@ -6,6 +6,8 @@ import { Frame, Poster, Roses, Rule, EmptyStage } from '../components/Ornaments.
 import { StatusBadge, Avatar, nameOf } from '../components/ShowBits.jsx'
 import Ticket from '../components/Ticket.jsx'
 import RateCard from '../components/RateCard.jsx'
+import { TogetherHint } from '../components/Together.jsx'
+import { ShareTicket } from '../components/ShareTicket.jsx'
 import { fmtDate, fmtTime, WEEKDAYS, tiltFor, go, useReveal, googleCalUrl, showEnd } from '../lib/util.js'
 
 export default function ShowPage({ id }) {
@@ -49,8 +51,9 @@ export function ShowDetail({ item: s, owner, readOnly = false }) {
               <div className="max-w-[380px] mx-auto mt-8">
                 <div className="font-script text-terra text-[30px] leading-none text-center mb-3" style={{ transform: 'rotate(-3deg)' }}>{e.status === 'seen' ? 'квиток на памʼять' : 'ваш квиток'}</div>
                 <Ticket show={s} theatre={th?.name} used={e.status === 'seen'} style={{ transform: 'rotate(1.2deg)' }} />
+                <div className="text-center mt-6"><ShareTicket show={s} theatre={th?.name} user={me} /></div>
                 {e.status === 'planned' && new Date(s.starts_at) > Date.now() && (
-                  <div className="text-center mt-6">
+                  <div className="text-center mt-3">
                     {calendar.connected
                       ? <p className="italic text-sage-deep">✓ Вже у вашому Google Календарі</p>
                       : <a className="btn btn-ghost" href={googleCalUrl(s, th)} target="_blank" rel="noopener noreferrer">Додати в Google Календар</a>}
@@ -82,6 +85,7 @@ export function ShowDetail({ item: s, owner, readOnly = false }) {
             {!readOnly && (e.status === 'seen' || (showEnd(s) && showEnd(s) < Date.now())) && e.status !== 'wish' && (
               <div className="mb-6"><RateCard key={e.id + (e.rating || 0)} item={s} /></div>
             )}
+            {!readOnly && <TogetherHint item={s} />}
             <div className="lg:columns-2 gap-8 [column-rule:1px_solid_rgba(176,141,87,.35)]">
               <section className="break-inside-avoid mb-6">
                 <h2 className="font-script text-[38px] text-terra leading-none">Враження</h2>

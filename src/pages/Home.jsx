@@ -7,6 +7,7 @@ import MonthCounter from '../components/MonthCounter.jsx'
 import Envelope, { Stamp } from '../components/Envelope.jsx'
 import Ticket from '../components/Ticket.jsx'
 import RateCard from '../components/RateCard.jsx'
+import Together from '../components/Together.jsx'
 import { stats, yearsOf } from '../lib/stats.js'
 import { needsRating, fmtDate, fmtShort, fmtTime, WEEKDAYS, useNow, useReveal, plural, tiltFor, art, ROMAN_YEAR } from '../lib/util.js'
 
@@ -20,6 +21,7 @@ export default function Home() {
       <Hero />
       <RatePrompt now={now} />
       {invitations.length > 0 && <Invitations />}
+      <Together />
       <Season />
       <NextShow show={next} now={now} />
       <Recent list={recent} />

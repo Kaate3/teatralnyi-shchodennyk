@@ -1,0 +1,248 @@
+import React, { useEffect, useState } from 'react'
+import { fmtTime, MONTHS, WEEKDAYS } from '../lib/util.js'
+
+/* «Зберегти квиток картинкою»: сторіз 1080×1920 для Instagram, малюється на canvas */
+const W = 1080, H = 1920
+const VELVET = '#5C1A24', DEEP = '#2a0a10', GOLD = '#d9bd84', CREAM = '#f6efdc', TERRA = '#C4553F', INK = '#1e1b16'
+const hash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) } return h >>> 0 }
+
+const FONTS = ['400 80px Forum', '400 60px "Marck Script"', '600 30px "Cormorant SC"', 'italic 500 34px "Cormorant Garamond"', '400 30px "Old Standard TT"', '700 30px "Old Standard TT"', '400 120px Oranienbaum', '600 28px Manrope']
+
+function loadImg(src) {
+  return new Promise((res) => {
+    if (!src) return res(null)
+    const im = new Image()
+    if (!src.startsWith('data:')) im.crossOrigin = 'anonymous'
+    im.onload = () => res(im); im.onerror = () => res(null)
+    im.src = src
+  })
+}
+
+function spaced(ctx, v) { if ('letterSpacing' in ctx) ctx.letterSpacing = v }
+
+function wrap(ctx, text, maxW, maxLines) {
+  const words = String(text).split(/\s+/); const lines = []; let cur = ''
+  for (const w of words) {
+    const t = cur ? cur + ' ' + w : w
+    if (ctx.measureText(t).width <= maxW || !cur) cur = t
+    else { lines.push(cur); cur = w }
+  }
+  if (cur) lines.push(cur)
+  if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] += '…' }
+  return lines
+}
+
+function fitTitle(ctx, text, maxW, sizes) {
+  for (const sz of sizes) {
+    ctx.font = `400 ${sz}px Forum, Oranienbaum, serif`
+    const lines = wrap(ctx, text.toUpperCase(), maxW, 99)
+    if (lines.length <= 3 && lines.every((l) => ctx.measureText(l).width <= maxW)) return { sz, lines }
+  }
+  const sz = sizes[sizes.length - 1]; ctx.font = `400 ${sz}px Forum, Oranienbaum, serif`
+  return { sz, lines: wrap(ctx, text.toUpperCase(), maxW, 3) }
+}
+
+function rose(ctx, x, y, r, filled) {
+  if (filled === .5) { rose(ctx, x, y, r, 0); ctx.save(); ctx.beginPath(); ctx.rect(x - r * 1.2, y - r * 1.2, r * 1.2, r * 2.4); ctx.clip(); rose(ctx, x, y, r, 1); ctx.restore(); return }
+  ctx.save(); ctx.translate(x, y)
+  ctx.fillStyle = filled ? '#c23b3b' : 'rgba(217,189,132,.25)'
+  for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.ellipse(Math.cos(i * 1.2566) * r * .42, Math.sin(i * 1.2566) * r * .42, r * .55, r * .42, i * 1.2566, 0, Math.PI * 2); ctx.fill() }
+  ctx.fillStyle = filled ? '#8e1f27' : 'rgba(217,189,132,.35)'
+  ctx.beginPath(); ctx.arc(0, 0, r * .36, 0, Math.PI * 2); ctx.fill()
+  ctx.restore()
+}
+
+function background(ctx) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3d0f18'); g.addColorStop(.5, VELVET); g.addColorStop(1, DEEP)
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
+  // складки оксамиту
+  for (let x = -60; x < W + 60; x += 90) {
+    const f = ctx.createLinearGradient(x, 0, x + 90, 0)
+    f.addColorStop(0, 'rgba(0,0,0,.22)'); f.addColorStop(.45, 'rgba(255,255,255,.06)'); f.addColorStop(1, 'rgba(0,0,0,.22)')
+    ctx.fillStyle = f; ctx.fillRect(x, 0, 90, H)
+  }
+  // світло прожектора
+  const r = ctx.createRadialGradient(W / 2, H * .42, 60, W / 2, H * .42, H * .62)
+  r.addColorStop(0, 'rgba(255,226,170,.30)'); r.addColorStop(1, 'rgba(0,0,0,.45)')
+  ctx.fillStyle = r; ctx.fillRect(0, 0, W, H)
+  // ламбрекен із фестонами
+  ctx.fillStyle = '#3a0c14'; ctx.fillRect(0, 0, W, 70)
+  ctx.beginPath(); ctx.moveTo(0, 70)
+  for (let x = 0; x < W; x += 120) ctx.quadraticCurveTo(x + 60, 140, x + 120, 70)
+  ctx.lineTo(W, 0); ctx.lineTo(0, 0); ctx.fill()
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 70)
+  for (let x = 0; x < W; x += 120) ctx.quadraticCurveTo(x + 60, 140, x + 120, 70)
+  ctx.stroke()
+  for (let x = 60; x < W; x += 120) { ctx.fillStyle = GOLD; ctx.beginPath(); ctx.arc(x, 112, 7, 0, Math.PI * 2); ctx.fill() }
+  // рамка
+  ctx.strokeStyle = 'rgba(217,189,132,.55)'; ctx.lineWidth = 2; ctx.strokeRect(36, 170, W - 72, H - 206)
+  ctx.strokeStyle = 'rgba(217,189,132,.25)'; ctx.strokeRect(48, 182, W - 96, H - 230)
+}
+
+function poster(ctx, im, x, y, w, h) {
+  ctx.save()
+  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 24
+  ctx.fillStyle = GOLD; ctx.fillRect(x - 18, y - 18, w + 36, h + 36)
+  ctx.restore()
+  ctx.strokeStyle = '#8a6a37'; ctx.lineWidth = 3; ctx.strokeRect(x - 9, y - 9, w + 18, h + 18)
+  // cover
+  const s = Math.max(w / im.width, h / im.height); const sw = w / s, sh = h / s
+  ctx.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h)
+}
+
+function ticket({ show, theatre, used }) {
+  const TW = 940, TH = 560, SX = 680 // лінія відриву
+  const c = document.createElement('canvas'); c.width = TW; c.height = TH
+  const t = c.getContext('2d')
+  const dt = show.starts_at ? new Date(show.starts_at) : null
+  const e = show.entry || {}
+  const h = hash(show.id)
+  // основа
+  t.fillStyle = CREAM; t.fillRect(0, 0, SX, TH)
+  const st = t.createLinearGradient(SX, 0, TW, TH); st.addColorStop(0, '#6e1f2b'); st.addColorStop(1, '#3d0f18')
+  t.fillStyle = st; t.fillRect(SX, 0, TW - SX, TH)
+  // гільйош
+  t.save(); t.translate(SX - 120, TH / 2); t.strokeStyle = 'rgba(92,26,36,.09)'; t.lineWidth = 1
+  for (let a = 0; a < 180; a += 5) { t.save(); t.rotate(a * Math.PI / 180); t.beginPath(); t.ellipse(0, 0, 250, 92, 0, 0, Math.PI * 2); t.stroke(); if (a % 10) { t.beginPath(); t.ellipse(0, 0, 140, 54, 0, 0, Math.PI * 2); t.stroke() } t.restore() }
+  t.restore()
+  // рамки
+  t.strokeStyle = 'rgba(176,141,87,.9)'; t.lineWidth = 3; t.strokeRect(22, 22, SX - 44, TH - 44)
+  t.lineWidth = 1; t.strokeRect(30, 30, SX - 60, TH - 60)
+  t.strokeStyle = 'rgba(232,206,150,.55)'; t.strokeRect(SX + 26, 22, TW - SX - 48, TH - 44)
+  // текст основної частини
+  const L = 60, R = SX - 60
+  t.fillStyle = VELVET; t.textBaseline = 'alphabetic'
+  t.font = '600 28px "Cormorant SC", serif'; spaced(t, '4px')
+  t.fillText(wrap(t, (theatre || 'Театр').toUpperCase(), R - L, 1)[0], L, 82)
+  spaced(t, '0px')
+  t.fillStyle = 'rgba(92,26,36,.35)'; t.fillRect(L, 98, R - L, 1.5)
+  t.fillStyle = TERRA; t.font = '400 50px "Marck Script", cursive'; t.fillText('Вхідний квиток', L, 160)
+  const { sz, lines } = fitTitle(t, show.title || '', R - L, [76, 66, 58, 50, 44])
+  t.fillStyle = VELVET
+  let y = 160 + sz * .95
+  lines.forEach((l) => { t.fillText(l, L, y); y += sz * .98 })
+  if (show.playwright) { t.fillStyle = 'rgba(30,27,22,.7)'; t.font = 'italic 500 30px "Cormorant Garamond", serif'; t.fillText(wrap(t, show.playwright, R - L, 1)[0], L, y + 4) }
+  // сітка
+  const gy = TH - 150, cols = [['Дата', dt ? `${dt.getDate()} ${MONTHS[dt.getMonth()]}` : '—', 2.1], ['Початок', dt ? fmtTime(show.starts_at) : '—', 1.1], ['Ряд', e.seat_row || '—', .8], ['Місце', e.seat_number || '—', .9]]
+  t.fillStyle = 'rgba(92,26,36,.4)'; t.fillRect(L, gy, R - L, 1.5); t.fillRect(L, gy + 88, R - L, 1.5)
+  const tot = cols.reduce((a, c) => a + c[2], 0); let cx = L
+  cols.forEach(([k, v, w], i) => {
+    const cw = (R - L) * w / tot
+    if (i) { t.fillStyle = 'rgba(92,26,36,.3)'; t.fillRect(cx, gy + 10, 1.5, 68) }
+    t.fillStyle = 'rgba(30,27,22,.6)'; t.font = '600 20px "Cormorant SC", serif'; spaced(t, '2px'); t.fillText(k.toUpperCase(), cx + (i ? 14 : 0), gy + 30); spaced(t, '0px')
+    t.fillStyle = VELVET; t.font = '700 32px "Old Standard TT", serif'; t.fillText(wrap(t, String(v), cw - 18, 1)[0], cx + (i ? 14 : 0), gy + 72)
+    cx += cw
+  })
+  t.fillStyle = 'rgba(30,27,22,.7)'; t.font = 'italic 500 24px "Cormorant Garamond", serif'
+  t.fillText(show.stage || 'Глядацька зала', L, TH - 38)
+  if (e.price) { t.textAlign = 'right'; t.fillStyle = VELVET; t.font = '700 26px "Old Standard TT", serif'; t.fillText(`${e.price} грн`, R, TH - 38); t.textAlign = 'left' }
+  // серія
+  t.save(); t.translate(SX - 38, TH / 2); t.rotate(-Math.PI / 2); t.textAlign = 'center'; t.fillStyle = '#a3271c'; t.font = '400 20px "Old Standard TT", serif'; spaced(t, '4px')
+  t.fillText(`ТЩ № ${String(h % 1000000).padStart(6, '0')}`, 0, 0); t.restore(); spaced(t, '0px')
+  // контроль
+  const mx = SX + (TW - SX) / 2
+  t.textAlign = 'center'; t.fillStyle = '#e9d3a1'
+  t.font = '600 22px "Cormorant SC", serif'; spaced(t, '7px'); t.fillText('КОНТРОЛЬ', mx + 3, 82); spaced(t, '0px')
+  if (dt) {
+    t.font = '400 30px "Old Standard TT", serif'; spaced(t, '3px'); t.fillText(MONTHS[dt.getMonth()].toUpperCase(), mx, 160); spaced(t, '0px')
+    t.font = '400 130px Oranienbaum, serif'; t.fillText(String(dt.getDate()), mx, 285)
+    t.font = 'italic 500 26px "Cormorant Garamond", serif'; t.fillText(WEEKDAYS[dt.getDay()], mx, 325)
+  }
+  t.font = '600 22px "Cormorant SC", serif'; spaced(t, '2px')
+  t.fillText(`РЯД ${e.seat_row || '—'} · МІСЦЕ ${e.seat_number || '—'}`, mx, 385); spaced(t, '0px')
+  // штрихкод
+  let s = h || 1; const rnd = () => ((s = (Math.imul(s, 1103515245) + 12345) >>> 0) / 4294967296)
+  let bx = mx - 95; while (bx < mx + 95) { const w = rnd() < .55 ? 2 : rnd() < .7 ? 4 : 6; t.fillRect(bx, 420, w, 64); bx += w + (rnd() < .6 ? 3 : 5) }
+  t.font = '400 16px "Old Standard TT", serif'; spaced(t, '4px'); t.fillText(String(h).slice(0, 10), mx, 510); spaced(t, '0px'); t.textAlign = 'left'
+  // штамп «Погашено»
+  if (used) {
+    t.save(); t.translate(480, 285); t.rotate(-.24); t.globalAlpha = .78; t.strokeStyle = '#a3271c'; t.fillStyle = '#a3271c'
+    t.lineWidth = 5; t.beginPath(); t.arc(0, 0, 92, 0, Math.PI * 2); t.stroke(); t.lineWidth = 2; t.beginPath(); t.arc(0, 0, 80, 0, Math.PI * 2); t.stroke()
+    t.textAlign = 'center'; t.font = '700 30px "Old Standard TT", serif'; spaced(t, '3px'); t.fillText('ПОГАШЕНО', 0, 10)
+    t.font = '600 16px "Cormorant SC", serif'; t.fillText(dt ? `${dt.getDate()}.${String(dt.getMonth() + 1).padStart(2, '0')}.${dt.getFullYear()}` : '', 0, 42); t.restore(); spaced(t, '0px')
+  }
+  // перфорація і вирізи
+  t.globalCompositeOperation = 'destination-out'
+  for (let py = 46; py < TH - 40; py += 22) { t.beginPath(); t.arc(SX, py, 4, 0, Math.PI * 2); t.fill() }
+  t.beginPath(); t.arc(SX, 0, 30, 0, Math.PI * 2); t.fill(); t.beginPath(); t.arc(SX, TH, 30, 0, Math.PI * 2); t.fill()
+  t.beginPath(); t.arc(0, TH / 2, 26, 0, Math.PI * 2); t.fill(); t.beginPath(); t.arc(TW, TH / 2, 26, 0, Math.PI * 2); t.fill()
+  return c
+}
+
+export async function drawStory({ show, theatre, user }) {
+  await Promise.all(FONTS.map((f) => document.fonts.load(f, 'АаБбЯя0').catch(() => {})))
+  const c = document.createElement('canvas'); c.width = W; c.height = H
+  const ctx = c.getContext('2d')
+  background(ctx)
+  const e = show.entry || {}
+  const used = e.status === 'seen'
+  ctx.textAlign = 'center'; ctx.fillStyle = GOLD
+  ctx.font = '400 74px "Marck Script", cursive'; ctx.fillText('Театральний щоденник', W / 2, 268)
+  ctx.font = '600 26px "Cormorant SC", serif'; spaced(ctx, '8px')
+  ctx.fillText(used ? 'МІЙ ВЕЧІР У ТЕАТРІ' : 'ЙДУ В ТЕАТР', W / 2 + 4, 318); spaced(ctx, '0px')
+  const im = await loadImg(show.poster_url)
+  let ty
+  if (im) {
+    const pw = 440, ph = 620
+    poster(ctx, im, (W - pw) / 2, 380, pw, ph)
+    ty = 1080
+  } else {
+    // без постера — великий вензель
+    ctx.fillStyle = 'rgba(217,189,132,.85)'; ctx.font = '400 330px Oranienbaum, serif'; ctx.fillText((show.title || '?')[0].toUpperCase(), W / 2, 760)
+    ctx.strokeStyle = 'rgba(217,189,132,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(W / 2, 650, 230, 0, Math.PI * 2); ctx.stroke()
+    ty = 960
+  }
+  const tk = ticket({ show, theatre, used })
+  ctx.save(); ctx.translate(W / 2, ty + tk.height / 2); ctx.rotate(-.025); ctx.scale(.93, .93)
+  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 20
+  ctx.drawImage(tk, -tk.width / 2, -tk.height / 2); ctx.restore()
+  let y = ty + tk.height + 90
+  if (used && e.rating) {
+    const n = Math.round(e.rating) / 2
+    for (let i = 0; i < 5; i++) rose(ctx, W / 2 - 200 + i * 100, y - 20, 34, n >= i + 1 ? 1 : n > i ? .5 : 0)
+    ctx.fillStyle = GOLD; ctx.font = '400 40px Forum, serif'; ctx.fillText(`${e.rating} / 10`, W / 2, y + 60)
+    y += 120
+  }
+  if (e.quote) {
+    ctx.fillStyle = 'rgba(246,239,220,.92)'; ctx.font = 'italic 500 40px "Cormorant Garamond", serif'
+    wrap(ctx, `«${e.quote}»`, W - 220, 2).forEach((l) => { ctx.fillText(l, W / 2, y); y += 48 })
+  }
+  ctx.fillStyle = 'rgba(217,189,132,.85)'; ctx.font = '600 26px Manrope, sans-serif'
+  if (user?.username) ctx.fillText(`@${user.username}`, W / 2, H - 96)
+  return c
+}
+
+export function ShareTicket({ show, theatre, user, className = '' }) {
+  const [state, setState] = useState(null) // null | 'busy' | {url, blob} | {error}
+  useEffect(() => () => { if (state?.url) URL.revokeObjectURL(state.url) }, [state])
+  const make = async () => {
+    setState('busy')
+    try {
+      const c = await drawStory({ show, theatre, user })
+      const blob = await new Promise((r) => c.toBlob(r, 'image/png'))
+      if (!blob) throw new Error('blob')
+      setState({ blob, url: URL.createObjectURL(blob) })
+    } catch { setState({ error: 'Не вдалося намалювати квиток. Спробуйте ще раз.' }) }
+  }
+  const name = `kvytok-${(show.title || 'teatr').toLowerCase().replace(/[^a-zа-яіїєґ0-9]+/gi, '-').slice(0, 40)}.png`
+  const file = state?.blob && new File([state.blob], name, { type: 'image/png' })
+  const canShare = !!(file && navigator.canShare?.({ files: [file] }))
+  const share = async () => { try { await navigator.share({ files: [file], title: show.title }) } catch {} }
+  return (
+    <>
+      <button type="button" className={`btn btn-ghost ${className}`} onClick={make} disabled={state === 'busy'}>{state === 'busy' ? 'Малюю квиток…' : 'Зберегти квиток картинкою'}</button>
+      {state?.error && <p className="ui-hint text-terra mt-2">{state.error}</p>}
+      {state?.url && (
+        <div className="fixed inset-0 z-[60] bg-ink/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 gap-4" role="dialog" aria-label="Квиток для сторіз" onClick={() => setState(null)}>
+          <img src={state.url} alt={`Квиток на «${show.title}» для сторіз`} className="max-h-[72vh] w-auto rounded-xl shadow-2xl" onClick={(e) => e.stopPropagation()} />
+          <div className="flex gap-2 flex-wrap justify-center" onClick={(e) => e.stopPropagation()}>
+            {canShare && <button className="btn btn-primary" onClick={share}>Поділитися в Instagram</button>}
+            <a className={`btn ${canShare ? 'btn-ghost' : 'btn-primary'}`} href={state.url} download={name}>Завантажити</a>
+            <button className="btn btn-ghost" onClick={() => setState(null)}>Закрити</button>
+          </div>
+          <p className="ui-hint !text-paper/80 text-center max-w-xs">Формат 9:16 для сторіз. На телефоні можна також натиснути й потримати картинку, щоб зберегти її у фото.</p>
+        </div>
+      )}
+    </>
+  )
+}

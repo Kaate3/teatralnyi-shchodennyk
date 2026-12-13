@@ -1,0 +1,23 @@
+{
+  "name": "Театральний щоденник",
+  "short_name": "Щоденник",
+  "description": "Особистий театральний щоденник: вистави, квитки, оцінки-троянди й друзі.",
+  "lang": "uk",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EFEBDD",
+  "theme_color": "#EFEBDD",
+  "categories": ["entertainment", "lifestyle"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Додати виставу", "url": "./#add", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Мої вистави", "url": "./#shows", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

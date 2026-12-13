@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react'
 import { useData } from '../App.jsx'
 import { api, canUninvite } from '../lib/store.js'
+import { takeInvites } from '../components/Together.jsx'
 import { STATUSES, GENRES, PHOTO_KINDS } from '../lib/constants.js'
 import { Heading, Frame, Poster, RoseInput } from '../components/Ornaments.jsx'
 import { Avatar, nameOf } from '../components/ShowBits.jsx'
@@ -16,7 +17,7 @@ export default function ShowForm({ id }) {
   const canEditShow = !existing || !existing.created_by || existing.created_by === me.id
   const creator = existing && (existing.people || []).find((p) => p.profile?.id === existing.created_by)?.profile
   const [s, setS] = useState(() => existing ? { ...BLANK, ...existing, ...Object.fromEntries(ENTRY.map((k) => [k, existing.entry[k] ?? BLANK[k]])) } : { ...BLANK, city: me.city || '' })
-  const [invites, setInvites] = useState([])          // нові компаньйони (профілі)
+  const [invites, setInvites] = useState(() => (existing ? takeInvites(existing.id).filter((p) => !(existing.people || []).some((x) => x.profile?.id === p.id)) : []))          // нові компаньйони (профілі)
   const [uninvite, setUninvite] = useState([])        // скасовані запрошення (id)
   const [posterFile, setPosterFile] = useState(null)
   const [posterPreview, setPosterPreview] = useState('')
