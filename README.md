@@ -35,7 +35,7 @@ src/
   pages/                  головна, вистави, вистава, форма, кабінет, друзі, профіль, підсумок, вхід, перший вхід
 public/art/               фрагменти картин із публічного домену (CREDITS.md)
 supabase/migrations/      таблиці й правила доступу (RLS)
-supabase/functions/       parse-poster — автопідтягування з афіші; google-calendar — синхронізація з Google Календарем
+supabase/functions/       parse-poster — автопідтягування з афіші (Claude); polish-review — «Причесати» відгук; sync-repertoire — репертуар театрів; google-calendar — синхронізація з Google Календарем
 .github/workflows/        автоматична публікація на GitHub Pages
 ```
 
@@ -52,7 +52,7 @@ npm run dev
 
 1. Створіть проєкт на supabase.com (план Free).
 2. **SQL Editor → New query**: вставте весь вміст `supabase/migrations/0001_init.sql` і натисніть **Run**.
-   Потім так само запустіть `supabase/migrations/0002_grants.sql` (доступ до таблиць, без нього буде «permission denied»), `0003_companions_auto.sql` (компаньйони на минулих виставах додаються одразу) `0005_shared_status.sql` (виставу редагує лише автор; «Переглянуто» в одного — у всіх компаньйонів), `0006_half_ratings.sql` (оцінки з кроком 0,5) і `0007_catalog.sql` (афіша спільноти).
+   Потім так само запустіть `supabase/migrations/0002_grants.sql` (доступ до таблиць, без нього буде «permission denied»), `0003_companions_auto.sql` (компаньйони на минулих виставах додаються одразу) `0005_shared_status.sql` (виставу редагує лише автор; «Переглянуто» в одного — у всіх компаньйонів), `0006_half_ratings.sql` (оцінки з кроком 0,5) `0007_catalog.sql` (афіша спільноти) і `0008_repertoire.sql` (репертуар театрів, див. крок 6).
 3. Скопіюйте два значення:
    - `Project URL` — у **Project Settings → Data API** (або кнопка **Connect** угорі).
    - **Publishable key** (`sb_publishable_…`) — у **Project Settings → API Keys** (або Ctrl+K → `API Keys`). Якщо бачите лише вкладку **Legacy API keys**, беріть рядок `anon` / `public`.
@@ -105,6 +105,38 @@ supabase functions deploy parse-poster --no-verify-jwt
 4. **Edge Functions → Deploy a new function → Via Editor**, назва `google-calendar`, вставте вміст `supabase/functions/google-calendar/index.ts`, **Deploy**. Потім у налаштуваннях функції вимкніть **Verify JWT with legacy secret**: Google повертає людину на цю адресу без входу в Supabase, а дії користувача функція перевіряє сама.
    З терміналом: `supabase functions deploy google-calendar --no-verify-jwt`.
 5. На сайті: **Кабінет → Google Календар → Підключити**.
+
+### 6. Claude: автозаповнення, «Причесати» відгук, репертуар театрів (необовʼязково)
+
+Без цього кроку сайт працює як раніше: автопідтягування бере лише метатеги, кнопка «Причесати» каже, що редагування не налаштоване, а підказки беруться лише з афіші спільноти.
+
+1. **Ключ Claude.** На [platform.claude.com](https://platform.claude.com) → **API Keys → Create Key**. Скопіюйте його одразу (показується один раз) і нікому не надсилайте.
+2. **Секрети.** Панель Supabase → **Edge Functions → Secrets → Add new secret**:
+   - `ANTHROPIC_API_KEY` — ключ із кроку 1;
+   - `CRON_SECRET` — будь-який довгий випадковий рядок (наприклад, 40 літер і цифр). Він захищає збір репертуару від чужих запитів.
+3. **SQL Editor**: запустіть `supabase/migrations/0008_repertoire.sql` (таблиця репертуару, поле «Сторінка афіші», театри Львова, Одеси й Харкова).
+4. **Функції.** **Edge Functions → Deploy a new function → Via Editor**, для кожної: назва, вміст файлу, **Deploy**, потім у налаштуваннях функції вимкніть **Verify JWT with legacy secret**:
+   - `parse-poster` — оновіть наявну вмістом `supabase/functions/parse-poster/index.ts` (тепер сторінку читає Claude);
+   - `polish-review` — `supabase/functions/polish-review/index.ts`;
+   - `sync-repertoire` — `supabase/functions/sync-repertoire/index.ts`.
+
+   З терміналом: `supabase functions deploy parse-poster --no-verify-jwt`, так само для `polish-review` і `sync-repertoire`.
+5. **Розклад.** **Database → Extensions**: увімкніть `pg_cron` і `pg_net`. Потім у **SQL Editor** виконайте (підставте свій `<PROJECT_REF>` з адреси проєкту і той самий `<CRON_SECRET>`):
+
+   ```sql
+   select cron.schedule('sync-repertoire', '7 * * * *', $$
+     select net.http_post(
+       url := 'https://<PROJECT_REF>.supabase.co/functions/v1/sync-repertoire',
+       headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', '<CRON_SECRET>'),
+       body := '{"limit": 3}'::jsonb,
+       timeout_milliseconds := 300000);
+   $$);
+   ```
+
+   Щогодини функція оновлює 3 театри, що найдовше не оновлювались, тож кожен театр — приблизно раз на тиждень. Перший прохід по всіх театрах займе кілька годин. Звіт кожного запуску видно в **Edge Functions → sync-repertoire → Logs**.
+6. **Перевірка.** На сайті: **Додати** → почніть вводити назву вистави — серед підказок «З афіш театрів і спільноти» мають зʼявитися вистави з театрів зі складом. У рецензії натисніть **Надиктувати**, скажіть кілька речень, потім **✦ Причесати**.
+
+Якщо театр не знайшовся або афіша не читається, відкрийте **Довідник театрів → Змінити** і впишіть точну **Сторінку афіші**.
 
 ## Як працює доступ
 
