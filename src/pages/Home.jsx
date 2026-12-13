@@ -9,6 +9,7 @@ import Ticket from '../components/Ticket.jsx'
 import RateCard from '../components/RateCard.jsx'
 import Together from '../components/Together.jsx'
 import FairyStage from '../components/FairyStage.jsx'
+import Playbill, { isShowDay } from '../components/Playbill.jsx'
 import { CatalogCard } from './Afisha.jsx'
 import { stats, yearsOf } from '../lib/stats.js'
 import { needsRating, fmtDate, fmtShort, fmtTime, WEEKDAYS, useNow, useReveal, plural, tiltFor, art, ROMAN_YEAR } from '../lib/util.js'
@@ -21,6 +22,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <Tonight now={now} />
       <Programme />
       <RatePrompt now={now} />
       {invitations.length > 0 && <Invitations />}
@@ -30,6 +32,20 @@ export default function Home() {
       <NextShow show={next} now={now} />
       <Recent list={recent} />
     </>
+  )
+}
+
+/* У день вистави — програмка вечора одразу під сценою */
+function Tonight({ now }) {
+  const { items, thMap } = useData()
+  const today = items.filter((s) => ['planned', 'seen'].includes(s.entry.status) && isShowDay(s, new Date(now))).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at))
+  if (!today.length) return null
+  return (
+    <section className="max-w-6xl mx-auto px-5 sm:px-8 pt-14">
+      <div className="eyebrow">Сьогодні ввечері</div>
+      <h2 className="ed-title text-[clamp(32px,5vw,52px)] mt-3">Ваша <i>програмка</i></h2>
+      <div className="mt-6 grid md:grid-cols-2 gap-6">{today.map((s) => <div key={s.id}><Playbill show={s} theatre={thMap[s.theatre_id]} /><a href={`#show-${s.id}`} className="btn btn-ghost mt-4">Квиток і деталі</a></div>)}</div>
+    </section>
   )
 }
 

@@ -12,6 +12,8 @@ import Cabinet from './pages/Cabinet.jsx'
 import Friends from './pages/Friends.jsx'
 import Profile from './pages/Profile.jsx'
 import Recap from './pages/Recap.jsx'
+import Passport from './pages/Passport.jsx'
+import Actors from './pages/Actors.jsx'
 import Login from './pages/Login.jsx'
 import Welcome from './pages/Welcome.jsx'
 import Privacy from './pages/Privacy.jsx'
@@ -67,11 +69,13 @@ export default function App() {
   else if (hash === 'afisha') page = <Afisha />
   else if (hash === 'cabinet') page = <Cabinet />
   else if (hash === 'friends') page = <Friends />
+  else if (hash === 'passport') page = <Passport />
+  else if (hash === 'actors') page = <Actors />
   else if (hash === 'privacy') page = <Privacy back="#cabinet" />
   else if (hash.startsWith('u-')) page = <Profile key={hash} username={hash.slice(2)} />
   else if (hash.startsWith('recap')) page = <Recap year={+hash.slice(6) || new Date().getFullYear()} />
   else page = <Home />
-  const active = hash.startsWith('view-') || hash.startsWith('show-') || hash === 'theatres' || hash === 'afisha' ? 'shows' : hash.startsWith('edit-') ? 'add' : hash.startsWith('u-') ? 'friends' : hash.startsWith('recap') ? 'home' : hash
+  const active = hash.startsWith('view-') || hash.startsWith('show-') || hash === 'theatres' || hash === 'afisha' ? 'shows' : hash.startsWith('edit-') ? 'add' : hash.startsWith('u-') ? 'friends' : hash.startsWith('recap') ? 'home' : hash === 'passport' || hash === 'actors' ? 'cabinet' : hash
   const badge = data.invitations.length + data.friends.incoming.length
   const toRate = data.items.filter((i) => needsRating(i)).length
 

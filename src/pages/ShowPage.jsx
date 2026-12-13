@@ -9,6 +9,7 @@ import RateCard from '../components/RateCard.jsx'
 import { TogetherHint } from '../components/Together.jsx'
 import { ShareTicket } from '../components/ShareTicket.jsx'
 import { PeoplePicker } from './ShowForm.jsx'
+import Playbill, { isShowDay } from '../components/Playbill.jsx'
 import { fmtDate, fmtTime, WEEKDAYS, tiltFor, go, useReveal, googleCalUrl, showEnd } from '../lib/util.js'
 
 export default function ShowPage({ id }) {
@@ -47,6 +48,7 @@ export function ShowDetail({ item: s, owner, readOnly = false }) {
         <div className="hidden lg:block absolute top-0 bottom-0 left-[38%] w-8 -ml-4 pointer-events-none" style={{ background: 'linear-gradient(90deg,transparent,rgba(43,34,53,.10),transparent)' }} />
         <div className="grid lg:grid-cols-[38%_62%]">
           <div className="p-5 sm:p-8">
+            {!readOnly && isShowDay(s) && <div className="max-w-[420px] mx-auto mb-8"><Playbill show={s} theatre={th} /></div>}
             <Frame className="max-w-[min(62vw,340px)] mx-auto rotate-[-1.5deg]" innerClass="aspect-[2/3]"><Poster show={s} theatre={th?.name} /></Frame>
             {!readOnly && e.status !== 'wish' && s.starts_at && (
               <div className="max-w-[380px] mx-auto mt-8">

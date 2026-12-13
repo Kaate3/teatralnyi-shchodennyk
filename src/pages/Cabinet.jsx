@@ -4,6 +4,7 @@ import { api, MODE, validUsername } from '../lib/store.js'
 import { Heading, Frame, Rule, Stars, Poster, EmptyStage, Fragment } from '../components/Ornaments.jsx'
 import { Avatar, nameOf, portraitFor, avatarSrc, isPhoto } from '../components/ShowBits.jsx'
 import { AvatarEdit } from '../components/AvatarPicker.jsx'
+import Medals from '../components/Medals.jsx'
 import { stats } from '../lib/stats.js'
 import { fmtDate, plural, art, go } from '../lib/util.js'
 
@@ -91,6 +92,12 @@ export default function Cabinet() {
           )}
           <a href="#friends" className="btn btn-ghost mt-5 w-full">Друзі · {friends.friends.length}</a>
         </div>
+      </section>
+
+      <section className="max-w-4xl mx-auto px-5 py-8">
+        <Heading script="Мої" title="Медалі" align="left" />
+        <div className="mt-5"><Medals items={items} thMap={thMap} limit={6} /></div>
+        <div className="flex gap-3 flex-wrap mt-4"><a href="#passport" className="btn btn-primary">Театральний паспорт</a><a href="#actors" className="btn btn-ghost">Мої актори</a></div>
       </section>
 
       <section className="max-w-4xl mx-auto px-5 py-6">
